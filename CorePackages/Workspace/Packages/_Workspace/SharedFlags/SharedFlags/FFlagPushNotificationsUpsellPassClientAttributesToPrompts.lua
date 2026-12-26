@@ -1,0 +1,4 @@
+local GetFFlagEnablePushNotificationsUpsellModal = require(script.Parent.GetFFlagEnablePushNotificationsUpsellModal)
+
+return game:DefineFastFlag("PushNotificationsUpsellPassClientAttributesToPrompts", false)
+	and GetFFlagEnablePushNotificationsUpsellModal()

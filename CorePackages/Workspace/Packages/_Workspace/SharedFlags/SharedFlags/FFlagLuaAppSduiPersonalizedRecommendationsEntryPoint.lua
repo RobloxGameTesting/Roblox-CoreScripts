@@ -1,0 +1,2 @@
+return game:DefineFastFlag("LuaAppSduiPersonalizedRecommendationsEntryPoint", false)
+	and require(script.Parent.FFlagSduiOpenAccountSettingsAction)

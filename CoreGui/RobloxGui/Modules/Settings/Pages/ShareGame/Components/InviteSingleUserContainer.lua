@@ -1,0 +1,347 @@
+local ContextActionService = game:GetService("ContextActionService")
+local CoreGui = game:GetService("CoreGui")
+local CorePackages = game:GetService("CorePackages")
+local Players = game:GetService("Players")
+local HttpRbxApiService = game:GetService("HttpRbxApiService")
+local React = require(CorePackages.Packages.React)
+local RoactRodux = require(CorePackages.Packages.RoactRodux)
+
+local Modules = CoreGui.RobloxGui.Modules
+local renderWithCoreScriptsStyleProvider = require(Modules.Common.renderWithCoreScriptsStyleProvider)
+local ShareGame = Modules.Settings.Pages.ShareGame
+local colors = require(CorePackages.Workspace.Packages.CoreScriptsCommon).Constants.COLORS
+local Constants = require(ShareGame.Constants)
+local GameInviteEvents = require(CorePackages.Workspace.Packages.GameInvite).GameInviteEvents
+local InviteStatus = Constants.InviteStatus
+local translator = require(ShareGame.getTranslator)()
+
+local httpRequest = require(Modules.Common.httpRequest)
+
+local InviteUserIdToPlaceId = require(ShareGame.Thunks.InviteUserIdToPlaceId)
+local retrievalStatus = require(CorePackages.Workspace.Packages.Http).Enum.RetrievalStatus
+local InviteUserIdToPlaceIdCustomized = require(ShareGame.Thunks.InviteUserIdToPlaceIdCustomized)
+local ThrottleFunctionCall = require(ShareGame.ThrottleFunctionCall)
+
+local SingleUserThumbnail = require(ShareGame.Components.SingleUserThumbnail)
+
+local Signals = require(CorePackages.Packages.Signals)
+local SignalsReact = require(CorePackages.Packages.SignalsReact)
+local UserProfiles = require(CorePackages.Workspace.Packages.UserProfiles)
+local UserProfileStore = UserProfiles.Stores.UserProfileStore
+
+local LoadingModal = require(ShareGame.Components.LoadingModal)
+
+local GetFFlagAbuseReportAnalyticsHasLaunchData = require(Modules.Settings.Flags.GetFFlagAbuseReportAnalyticsHasLaunchData)
+local GetFFlagEnableNewInviteSendEndpoint = require(Modules.Flags.GetFFlagEnableNewInviteSendEndpoint)
+
+local FFlagFixPromptGameInviteUIMissingDisplayName = require(CorePackages.Workspace.Packages.SharedFlags).FFlagFixPromptGameInviteUIMissingDisplayName
+local GetFFlagThrottleInviteSendEndpoint = require(Modules.Flags.GetFFlagThrottleInviteSendEndpoint)
+local GetFIntThrottleInviteSendEndpointDelay = require(Modules.Flags.GetFIntThrottleInviteSendEndpointDelay)
+local GetFFlagSingleUserInvitePageKeybind = require(Modules.Settings.Flags.GetFFlagSingleUserInvitePageKeybind)
+
+local UIBlox = require(CorePackages.Packages.UIBlox)
+local Button = UIBlox.App.Button.Button
+local ButtonType = UIBlox.App.Button.Enum.ButtonType
+local StyledTextLabel = UIBlox.App.Text.StyledTextLabel
+
+local useStyle = UIBlox.Core.Style.useStyle
+
+local color = Color3.fromRGB(41, 41, 41)
+
+local function fn(props)
+	local user = props.friends[tostring(props.inviteUserId)]
+	local invite = user and props.invites[user.id]
+
+	local style = useStyle()
+	local state, setState = React.useState(false)
+
+	local fn2 = if FFlagFixPromptGameInviteUIMissingDisplayName
+		then React.useMemo(function()
+			return UserProfileStore.get().fetchNamesByUserIds({ tostring(props.inviteUserId) })
+		end, { props.inviteUserId })
+		else nil
+
+	local v = if FFlagFixPromptGameInviteUIMissingDisplayName
+		then React.useMemo(function()
+			return Signals.createComputed(function(p)
+				local result = fn2(p)
+				local v = result and result.data and result.data[1]
+				local names = v and v.names
+				local name = ""
+				if names then
+					name = names.getCombinedName(p)
+					if name == "" then
+						name = names.getUsername(p)
+					end
+				end
+
+				return {
+					name = name,
+					isFetching = result == nil or result.status == "fetching",
+				}
+			end)
+		end, { fn2 })
+		else nil
+
+	local signalState = if FFlagFixPromptGameInviteUIMissingDisplayName then SignalsReact.useSignalState(v) else nil
+
+	React.useEffect(function()
+		if props.promptMessage and props.analytics then
+			props.analytics:sendEvent(Constants.Triggers.DeveloperSingle, GameInviteEvents.CustomTextShown)
+		end
+	end, {})
+
+	local callback = React.useCallback(
+		function()
+			props.closePage()
+			if props.onAfterClosePage then
+				props.onAfterClosePage()
+			end
+		end,
+		{
+			props.closePage,
+			props.onAfterClosePage,
+		}
+	)
+
+	local onActivated = React.useCallback(function()
+		props.analytics:sendEvent(Constants.Triggers.DeveloperSingle, GameInviteEvents.CancelInvite)
+		callback()
+	end, { callback })
+
+	local onActivated2 = React.useCallback(
+		function()
+			setState(true)
+			local inviteUser = props.inviteUser
+			local analytics = props.analytics
+			if invite and invite ~= InviteStatus.Failed then
+				return
+			end
+
+			local flag = props.launchData ~= nil and props.launchData ~= ""
+			analytics:sendEvent(Constants.Triggers.DeveloperSingle, GameInviteEvents.SendInvite, {
+				recipient = user.id,
+				isLaunchDataProvided = if GetFFlagAbuseReportAnalyticsHasLaunchData() then flag else nil,
+			})
+
+			local function fn3(p)
+				setState(false)
+				if not p then
+					return
+				end
+
+				local list = { user.id }
+				if Players.LocalPlayer and p.conversationId then
+					local localPlayer = Players.LocalPlayer
+					analytics:onActivatedInviteSent(localPlayer.UserId, p.conversationId, list)
+				end
+
+				callback()
+			end
+
+			inviteUser(tostring(user.id), analytics, props.inviteMessageId, props.launchData):andThen(
+				fn3,
+				callback
+			)
+		end,
+		{
+			props.inviteUser,
+			props.inviteMessageId,
+			props.launchData,
+			props.analytics,
+			setState,
+			invite,
+			user,
+			callback,
+		}
+	)
+
+	if GetFFlagSingleUserInvitePageKeybind() then
+		React.useEffect(
+			function()
+				if props.isVisible then
+					ContextActionService:BindCoreAction(
+						"ProductPurchaseConfirmButtonBind",
+						function(_, userInputState, _)
+							if userInputState == Enum.UserInputState.Begin then
+								onActivated2()
+							end
+						end,
+						false,
+						Enum.KeyCode.ButtonA
+					)
+					ContextActionService:BindCoreAction(
+						"ProductPurchaseCancelButtonBind",
+						function(_, userInputState, _)
+							if userInputState == Enum.UserInputState.Begin then
+								onActivated()
+							end
+						end,
+						false,
+						Enum.KeyCode.ButtonB
+					)
+					return function()
+						ContextActionService:UnbindCoreAction("ProductPurchaseConfirmButtonBind")
+						ContextActionService:UnbindCoreAction("ProductPurchaseCancelButtonBind")
+					end
+				end
+				return nil
+			end,
+			{
+				props.isVisible,
+				onActivated2,
+				onActivated,
+			}
+		)
+	end
+
+	if GetFFlagThrottleInviteSendEndpoint() then
+		onActivated2 = React.useCallback(ThrottleFunctionCall(GetFIntThrottleInviteSendEndpointDelay(), onActivated2), { onActivated2 })
+	end
+
+	if not user then
+		if
+			props.friendsRetrievalStatus == retrievalStatus.Done
+			or props.friendsRetrievalStatus == retrievalStatus.Failed
+		then
+			callback()
+		end
+		return
+	end
+	if FFlagFixPromptGameInviteUIMissingDisplayName and signalState.name == "" and signalState.isFetching then
+		return React.createElement(LoadingModal)
+	end
+
+	local name
+	if FFlagFixPromptGameInviteUIMissingDisplayName then
+		name = if signalState.name ~= "" then signalState.name else user.displayName or ""
+	else
+		name = user.displayName
+	end
+
+	local isDisabled = invite and invite ~= InviteStatus.Failed
+	local text = isDisabled and "Feature.SettingsHub.Label.Invited" or "Feature.SettingsHub.Action.InviteFriend"
+	return React.createElement("Frame", {
+		Size = UDim2.new(1, 0, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		Position = UDim2.new(0.5, 0, 0.5, 0),
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		BorderSizePixel = 0,
+		BackgroundColor3 = color,
+		BackgroundTransparency = 0.1,
+	}, {
+		SizeConstraint = React.createElement("UISizeConstraint", {
+			MaxSize = Vector2.new(442, math.huge),
+			MinSize = Vector2.new(0, 0),
+		}),
+		Corner = React.createElement("UICorner", { CornerRadius = UDim.new(0, 8) }),
+		Padding = React.createElement("UIPadding", {
+			PaddingLeft = UDim.new(0, 24),
+			PaddingRight = UDim.new(0, 24),
+			PaddingBottom = UDim.new(0, 24),
+		}),
+		Header = React.createElement(StyledTextLabel, {
+			fontStyle = style.Font.Header1,
+			colorStyle = style.Theme.TextEmphasis,
+			text = translator:FormatByKey("Feature.SettingsHub.Heading.InviteUser", {
+				DisplayName = name,
+			}),
+			size = UDim2.new(1, 0, 0, 48),
+			textXAlignment = Enum.TextXAlignment.Center,
+		}),
+		Divider = React.createElement("Frame", {
+			Position = UDim2.new(0, 0, 0, 48),
+			Size = UDim2.new(1, 0, 0, 1),
+			BorderSizePixel = 0,
+			BackgroundColor3 = colors.GRAPHITE,
+		}),
+		Wrapper = React.createElement("Frame", {
+			Size = UDim2.new(1, 0, 0, 0),
+			AutomaticSize = Enum.AutomaticSize.Y,
+			Position = UDim2.new(0, 0, 0, 56),
+			BackgroundTransparency = 1,
+		}, {
+			ListLayout = React.createElement("UIListLayout", {
+				SortOrder = Enum.SortOrder.LayoutOrder,
+				FillDirection = Enum.FillDirection.Vertical,
+				HorizontalAlignment = Enum.HorizontalAlignment.Center,
+				Padding = UDim.new(0, 24),
+			}),
+			Thumbnail = React.createElement(SingleUserThumbnail, {
+				user = user,
+				size = UDim2.new(0, 95, 0, 95),
+				layoutOrder = 1,
+				square = true,
+				backgroundTransparency = 1,
+			}),
+
+			TextBody = React.createElement(StyledTextLabel, {
+				fontStyle = style.Font.Header2,
+				colorStyle = style.Theme.TextEmphasis,
+				text = props.promptMessage
+					or translator:FormatByKey("Feature.SettingsHub.Label.DefaultInviteMessage", {
+						DisplayName = name,
+					}),
+				textXAlignment = Enum.TextXAlignment.Center,
+				automaticSize = Enum.AutomaticSize.Y,
+				size = UDim2.new(1, 0, 0, 0),
+				layoutOrder = 2,
+			}),
+			ButtonWrapper = React.createElement("Frame", {
+				Size = UDim2.new(1, 0, 0, 48),
+				LayoutOrder = 3,
+				BackgroundTransparency = 1,
+			}, {
+				CancelButton = React.createElement(Button, {
+					buttonType = ButtonType.Secondary,
+					size = UDim2.new(0.5, -12, 1, 0),
+					text = translator:FormatByKey("Feature.SettingsHub.Action.Cancel"),
+					onActivated = onActivated,
+					isDisabled = state,
+				}),
+				InviteButton = React.createElement(Button, {
+					buttonType = ButtonType.PrimarySystem,
+					size = UDim2.new(0.5, -12, 1, 0),
+					position = UDim2.new(0.5, 12, 0, 0),
+					text = translator:FormatByKey(text),
+					onActivated = onActivated2,
+					isLoading = state,
+					isDisabled = isDisabled,
+				}),
+			}),
+		}),
+	})
+end
+
+return RoactRodux.connect(function(data)
+	return {
+		friends = data.Users,
+		friendsRetrievalStatus = Players.LocalPlayer
+			and data.Friends.retrievalStatus[tostring(Players.LocalPlayer.UserId)],
+		invites = data.Invites,
+	}
+end, function(callback)
+	return {
+		inviteUser = function(p: string, userId, p2: string?, p3: string?)
+			local result = httpRequest(HttpRbxApiService)
+			local placeId = tostring(game.PlaceId)
+
+			if GetFFlagEnableNewInviteSendEndpoint() then
+				return callback(
+					InviteUserIdToPlaceIdCustomized(
+						result,
+						p,
+						placeId,
+						userId,
+						Constants.Triggers.DeveloperSingle,
+						p2,
+						p3
+					)
+				)
+			end
+			return callback(InviteUserIdToPlaceId(result, p, placeId))
+		end,
+	}
+end)(function(props)
+	return renderWithCoreScriptsStyleProvider({ SingleUserInvite = React.createElement(fn, props) })
+end)

@@ -1,0 +1,6 @@
+local defineFastFlag = game:DefineFastFlag("AXProfileConfigurationMultiFieldApply", false)
+
+local frameAssetInProfileConfigurationEnabled = game:GetEngineFeature("AvatarEditorServiceApplyProfileConfigurationEnabled")
+	and game:GetEngineFeature("FrameAssetInProfileConfigurationEnabled")
+
+return defineFastFlag and frameAssetInProfileConfigurationEnabled

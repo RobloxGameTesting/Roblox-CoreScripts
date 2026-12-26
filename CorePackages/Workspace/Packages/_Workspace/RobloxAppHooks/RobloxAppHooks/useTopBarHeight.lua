@@ -1,0 +1,20 @@
+local RobloxAppHooks = script:FindFirstAncestor("RobloxAppHooks")
+
+local parent = RobloxAppHooks.Parent
+
+local RoactUtils = require(parent.RoactUtils)
+local useSelector = RoactUtils.Hooks.RoactRodux.useSelector
+
+return function()
+	return useSelector(function(p)
+		if not p.TopBar then
+			return 0
+		end
+
+		if p.TopBar.topBarHeight then
+			return p.TopBar.topBarHeight
+		end
+
+		return 0
+	end)
+end

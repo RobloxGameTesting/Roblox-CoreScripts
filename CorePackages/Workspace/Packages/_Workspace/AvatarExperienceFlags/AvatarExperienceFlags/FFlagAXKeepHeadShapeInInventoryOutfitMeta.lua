@@ -1,0 +1,3 @@
+local FFlagHeadRefinementFacialAnimationToggle = require(script.Parent.FFlagHeadRefinementFacialAnimationToggle)
+
+return game:DefineFastFlag("AXKeepHeadShapeInInventoryOutfitMeta", false) and FFlagHeadRefinementFacialAnimationToggle

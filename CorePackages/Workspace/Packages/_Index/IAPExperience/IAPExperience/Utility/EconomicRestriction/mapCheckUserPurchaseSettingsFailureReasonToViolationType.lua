@@ -1,0 +1,29 @@
+local IAPExperience = script:FindFirstAncestor("IAPExperience")
+local CheckUserPurchaseSettingsFailureReason = require(IAPExperience.Enums.CheckUserPurchaseSettingsFailureReason)
+
+local EconomicRestrictionsViolationType = require(IAPExperience.Enums.EconomicRestrictionsViolationType)
+
+return function(p)
+	if p == CheckUserPurchaseSettingsFailureReason.Chargeback then
+		return EconomicRestrictionsViolationType.Chargeback
+	elseif p == CheckUserPurchaseSettingsFailureReason.AbuseOfAffiliateSystem then
+		return EconomicRestrictionsViolationType.AbuseOfAffiliateSystem
+	elseif p == CheckUserPurchaseSettingsFailureReason.AttemptedUnauthorizedPaymentMethodUse then
+		return EconomicRestrictionsViolationType.AttemptedUnauthorizedPaymentMethodUse
+	elseif p == CheckUserPurchaseSettingsFailureReason.PaymentAuthorizationAttempt then
+		return EconomicRestrictionsViolationType.PaymentAuthorizationAttempt
+	elseif p == CheckUserPurchaseSettingsFailureReason.RepeatedRefundRequests then
+		return EconomicRestrictionsViolationType.RepeatedRefundRequests
+	elseif p == CheckUserPurchaseSettingsFailureReason.SuspiciousAccountPatterns then
+		return EconomicRestrictionsViolationType.SuspiciousAccountPatterns
+	elseif p == CheckUserPurchaseSettingsFailureReason.SuspiciousRefundRequests then
+		return EconomicRestrictionsViolationType.SuspiciousRefundRequests
+	elseif p == CheckUserPurchaseSettingsFailureReason.UnauthorizedPurchase then
+		return EconomicRestrictionsViolationType.UnauthorizedPurchase
+	elseif p == CheckUserPurchaseSettingsFailureReason.UseOfUnauthorizedOffPlatformTransactions then
+		return EconomicRestrictionsViolationType.UseOfUnauthorizedOffPlatformTransactions
+	elseif p == CheckUserPurchaseSettingsFailureReason.VirtualEconomyAbuse then
+		return EconomicRestrictionsViolationType.VirtualEconomyAbuse
+	end
+	return EconomicRestrictionsViolationType.None
+end

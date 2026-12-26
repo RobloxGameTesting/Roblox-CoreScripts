@@ -1,0 +1,2 @@
+return game:DefineFastFlag("ExpChatHistoricalUnreadExcludeLocalUser", false)
+	and require(script.Parent.FFlagExpChatHistoricalMessagesUnibarUnread)

@@ -1,0 +1,3 @@
+local FFlagMobileGameJoinCardGamepadSupport = require(script.Parent.FFlagMobileGameJoinCardGamepadSupport)
+
+return game:DefineFastFlag("ConsoleOpenMobileGameJoinCard", false) and FFlagMobileGameJoinCardGamepadSupport

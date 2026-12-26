@@ -1,0 +1,3 @@
+local FFlagLuaAppLogGameAttributionError = require(script.Parent.FFlagLuaAppLogGameAttributionError)
+
+return FFlagLuaAppLogGameAttributionError and game:DefineFastFlag("LuaAppGameDetailsAttributionFix2", false)

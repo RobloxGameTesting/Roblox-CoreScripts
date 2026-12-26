@@ -1,0 +1,1 @@
+return game:DefineFastFlag("FriendsCallingClientGate_DEV3", false) and game:GetEngineFeature("CallingServiceEnabled")

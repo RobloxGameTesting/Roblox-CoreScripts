@@ -1,0 +1,27 @@
+local GameTile = script:FindFirstAncestor("GameTile")
+
+local parent = GameTile.Parent
+local React = require(parent.React)
+
+return function(props)
+	if not props.Button then
+		return props.Content
+	end
+
+	return React.createElement(React.Fragment, nil, {
+		ListLayout = React.createElement("UIListLayout", {
+			FillDirection = Enum.FillDirection.Horizontal,
+			SortOrder = Enum.SortOrder.LayoutOrder,
+			Padding = props.Padding,
+		}),
+		FooterContentWrapper = React.createElement("Frame", {
+			Size = UDim2.new(1, 0, 1, 0),
+			BackgroundTransparency = 1,
+			LayoutOrder = -1,
+		}, {
+			React.createElement("UIFlexItem", { FlexMode = Enum.UIFlexMode.Shrink }),
+			Content = props.Content,
+		}),
+		Button = props.Button,
+	})
+end

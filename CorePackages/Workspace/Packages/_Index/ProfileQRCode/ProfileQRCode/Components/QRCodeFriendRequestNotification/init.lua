@@ -1,0 +1,10 @@
+local ProfileQRCode = script:FindFirstAncestor("ProfileQRCode")
+
+local QRCodeFriendRequestNotification = require(script.QRCodeFriendRequestNotification)
+local QRCodeFriendRequestNotificationV2 = require(script.QRCodeFriendRequestNotificationV2)
+
+local FFlagQRCodeFriendRequestNotificationV2 = require(ProfileQRCode.Flags.FFlagQRCodeFriendRequestNotificationV2)
+if FFlagQRCodeFriendRequestNotificationV2 then
+	return QRCodeFriendRequestNotificationV2
+end
+return QRCodeFriendRequestNotification

@@ -1,0 +1,1 @@
+return game:DefineFastFlag("SocialCarouselInGamePlayIcon2", false)

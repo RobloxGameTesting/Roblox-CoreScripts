@@ -1,0 +1,14 @@
+local UserProfiles = script:FindFirstAncestor("UserProfiles")
+local parent = UserProfiles.Parent
+local JestConfigs = require(parent.Dev.JestConfigs)
+
+return {
+	displayName = "UserProfiles",
+	testMatch = { "**/*.test", "!**/Stores/**/*.test" },
+	setupFilesAfterEnv = {
+		JestConfigs.setupFiles.LogHandler,
+		JestConfigs.setupFiles.UIBloxInitializer,
+		JestConfigs.setupFiles.createPromiseRejectionHandler(),
+		JestConfigs.setupFiles.RetryTimes,
+	},
+}

@@ -1,0 +1,6 @@
+local GamePermissionsStoreTypes = require(script.GamePermissionsStoreTypes)
+
+return {
+	createGamePermissionsStore = require(script.createGamePermissionsStore),
+	getGamePermissionsStore = require(script.getGamePermissionsStore),
+}

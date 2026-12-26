@@ -1,0 +1,3 @@
+local FFlagAXUnifiedImpressionsOnThumbnail = require(script.Parent.FFlagAXUnifiedImpressionsOnThumbnail)
+
+return game:DefineFastFlag("AXCatalogUseViewRecycler", false) and FFlagAXUnifiedImpressionsOnThumbnail

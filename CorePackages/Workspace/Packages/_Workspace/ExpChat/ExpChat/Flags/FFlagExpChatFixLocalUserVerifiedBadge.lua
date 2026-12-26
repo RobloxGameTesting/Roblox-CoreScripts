@@ -1,0 +1,1 @@
+return game:DefineFastFlag("ExpChatFixLocalUserVerifiedBadge2", false)

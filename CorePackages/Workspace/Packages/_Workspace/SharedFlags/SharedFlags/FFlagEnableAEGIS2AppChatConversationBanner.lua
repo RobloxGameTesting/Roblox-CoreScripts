@@ -1,0 +1,2 @@
+local FFlagEnableAEGIS2CommsFAEUpsell = require(script.Parent.FFlagEnableAEGIS2CommsFAEUpsell)
+return FFlagEnableAEGIS2CommsFAEUpsell and game:DefineFastFlag("EnableAEGIS2AppChatConversationBannerv699", false)

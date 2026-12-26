@@ -1,0 +1,4 @@
+local FFlagUIBloxAddNavigationTabTooltipAndTruncation = require(script.Parent.UIBlox).FFlagUIBloxAddNavigationTabTooltipAndTruncation
+
+return game:DefineFastFlag("EnableNavRailTooltipAndTruncation", false)
+	and FFlagUIBloxAddNavigationTabTooltipAndTruncation

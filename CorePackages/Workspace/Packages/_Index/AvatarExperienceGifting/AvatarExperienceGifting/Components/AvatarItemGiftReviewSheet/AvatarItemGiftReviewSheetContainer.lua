@@ -1,0 +1,15 @@
+local AvatarExperienceGifting = script:FindFirstAncestor("AvatarExperienceGifting")
+local parent = AvatarExperienceGifting.Parent
+
+local React = require(parent.React)
+local GiftSendFlowNavigationOverrides = require(AvatarExperienceGifting.Types.GiftSendFlowNavigationOverrides)
+
+local AvatarItemGiftReviewSheetPlaceholderView = require(script.Parent.AvatarItemGiftReviewSheetPlaceholderView)
+local useAvatarItemGiftReviewSheetViewModel = require(script.Parent.useAvatarItemGiftReviewSheetViewModel)
+
+local function AvatarItemGiftReviewSheetContainer(props)
+	local avatarItemGiftReviewSheetViewModel = useAvatarItemGiftReviewSheetViewModel(props.navigationOverrides)
+	return React.createElement(AvatarItemGiftReviewSheetPlaceholderView, avatarItemGiftReviewSheetViewModel)
+end
+
+return AvatarItemGiftReviewSheetContainer

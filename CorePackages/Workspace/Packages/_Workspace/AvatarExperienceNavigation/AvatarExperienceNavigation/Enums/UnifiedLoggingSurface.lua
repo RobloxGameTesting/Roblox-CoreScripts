@@ -1,0 +1,4 @@
+local AvatarExperienceNavigation = script:FindFirstAncestor("AvatarExperienceNavigation")
+local UnifiedEventEnums = require(AvatarExperienceNavigation.Parent.UnifiedEventEnums)
+
+return UnifiedEventEnums.MarketplaceUnifiedSurface

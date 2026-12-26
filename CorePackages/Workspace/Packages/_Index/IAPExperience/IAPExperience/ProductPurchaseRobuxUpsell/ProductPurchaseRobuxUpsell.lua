@@ -1,0 +1,578 @@
+local parent = script.Parent
+local parent2 = parent.Parent
+local parent3 = parent2.Parent
+
+local Roact = require(parent3.Roact)
+local t = require(parent3.t)
+
+local LocalizationService = game:GetService("LocalizationService")
+local Localization = require(parent3.AppLocales).Localization
+local LocalizationProvider = require(parent3.Localization).LocalizationProvider
+local withLocalization = require(parent3.Localization).withLocalization
+
+local RoactFitComponents = require(parent3.RoactFitComponents)
+local FitFrameVertical = RoactFitComponents.FitFrameVertical
+local FitTextLabel = RoactFitComponents.FitTextLabel
+
+local UIBlox = require(parent3.UIBlox)
+local Foundation = require(parent3.Foundation)
+local normalizeFontFace = Foundation.Utility.normalizeFontFace
+local InteractiveAlert = UIBlox.App.Dialog.Alert.InteractiveAlert
+local ButtonType = UIBlox.App.Button.Enum.ButtonType
+local Images = UIBlox.App.ImageSet.Images
+local ImageSetLabel = UIBlox.Core.ImageSet.ImageSetLabel
+local IconSize = UIBlox.App.Constant.IconSize
+local withStyle = UIBlox.Core.Style.withStyle
+
+local Colors = require(parent3.Style).Colors
+
+local FFlagLowCogsBannerInfoIcon = require(parent2.Flags.FFlagLowCogsBannerInfoIcon)
+local InfoIconWithTooltip = require(parent2.Generic.InfoIconWithTooltip)
+
+local SharedFlags = require(parent3.SharedFlags)
+
+local MultiTextLocalizer = require(parent2.Locale.MultiTextLocalizer)
+
+local ProductDetails = require(parent.ProductDetails)
+
+local iconscommonrobux = Images["icons/common/robux"]
+
+local ProductPurchaseRobuxUpsell = Roact.Component:extend(script.Name)
+
+local FFlagIntroduceMetricsLegacyUpsell = require(parent2.Flags.FFlagIntroduceMetricsLegacyUpsell)
+local default = require(parent3.LoggingProtocol).default
+local LegacyUpsellCounter = require(parent2.Generic.Events.LegacyUpsellCounter)
+local logger = require(parent2.Utility.logger)
+
+ProductPurchaseRobuxUpsell.validateProps = t.strictInterface({
+	anchorPoint = t.optional(t.Vector2),
+	position = t.optional(t.UDim2),
+	screenSize = t.Vector2,
+
+	isLoading = t.optional(t.boolean),
+	isDisabled = t.optional(t.boolean),
+	isDelayedInput = t.optional(t.boolean),
+	enableInputDelayed = t.optional(t.boolean),
+
+	model = t.optional(t.table),
+	itemIcon = t.table,
+	itemName = t.string,
+	itemRobuxCost = t.number,
+	robuxPurchaseAmount = t.number,
+	robuxPurchaseAmountBeforeBonus = t.optional(t.number),
+	balanceAmount = t.number,
+
+	buyItemControllerIcon = t.optional(t.table),
+	cancelControllerIcon = t.optional(t.table),
+
+	buyItemActivated = t.callback,
+	cancelPurchaseActivated = t.callback,
+
+	isLuobu = t.optional(t.boolean),
+	isVng = t.optional(t.boolean),
+})
+
+ProductPurchaseRobuxUpsell.defaultProps = {
+	anchorPoint = Vector2.new(0.5, 0.5),
+	position = UDim2.new(0.5, 0, 0.5, 0),
+	isLoading = false,
+	isDisabled = false,
+	isDelayedInput = false,
+	enableInputDelayed = false,
+	isLuobu = false,
+}
+
+function ProductPurchaseRobuxUpsell:init()
+	self.contentRef = Roact.createRef()
+	self.footerRef = Roact.createRef()
+	self.state = {
+		contentSize = Vector2.new(0, 0),
+		footerSize = Vector2.new(0, 0),
+	}
+
+	function self.changeContentSize(guiObject)
+		if self.state.contentSize ~= guiObject.AbsoluteSize then
+			self:setState({ contentSize = guiObject.AbsoluteSize })
+		end
+	end
+
+	function self.changeFooterSize(guiObject)
+		if self.state.footerSize ~= guiObject.AbsoluteSize then
+			self:setState({ footerSize = guiObject.AbsoluteSize })
+		end
+	end
+end
+
+function ProductPurchaseRobuxUpsell:didMount()
+	if FFlagIntroduceMetricsLegacyUpsell then
+		logger.debug({ message = "Legacy Upsell Modal Shown" })
+		default:logRobloxTelemetryCounter(LegacyUpsellCounter.LegacyUpsellShownCounter, 1, {})
+	end
+end
+
+function ProductPurchaseRobuxUpsell:render()
+	local key = self.props.isLuobu and "IAPExperience.RobuxUpsell.Text.BuyRobuxQuestionWithWarning"
+		or "IAPExperience.RobuxUpsell.Text.BuyRobuxQuestion"
+
+	local key2 = self.props.isVng and "IAPExperience.RobuxUpsell.Text.VNGDisclosureTerms"
+		or "IAPExperience.RobuxUpsell.Text.DisclosureTerms"
+
+	if SharedFlags.FFlagLowCogsBannerExperiment then
+		return Roact.createElement(
+			LocalizationProvider,
+			{
+				localization = Localization.new(LocalizationService.RobloxLocaleId),
+			},
+			{ Alert = self:renderNewAlert() }
+		)
+	end
+
+	return Roact.createElement(MultiTextLocalizer, {
+		keys = {
+			InsufficientFundsTitle = { key = "IAPExperience.RobuxUpsell.Title.InsufficientFunds" },
+			BuyRobuxQuestion = { key = key },
+			DisclosurePayment = { key = "IAPExperience.RobuxUpsell.Text.DisclosurePayment" },
+			DisclosureTerms = { key = key2 },
+			RemainingBalance = { key = "IAPExperience.RobuxUpsell.Text.RemainingBalance" },
+			BuyRobuxButton = { key = "IAPExperience.RobuxUpsell.Action.BuyRobux" },
+			ButtonCancel = { key = "IAPExperience.RobuxUpsell.Action.Cancel" },
+			LoadingText = { key = "IAPExperience.RobuxUpsell.Text.Loading" },
+		},
+
+		render = function(data)
+			return self:renderAlert(data)
+		end,
+	})
+end
+
+function ProductPurchaseRobuxUpsell:renderAlert(data)
+	return withStyle(function(p)
+		local theme = p.Theme
+		local font = p.Font
+
+		local balanceAmount = self.props.balanceAmount or 0
+		local robuxPurchaseAmount = self.props.robuxPurchaseAmount or 0
+		local itemRobuxCost = self.props.itemRobuxCost or 0
+
+		local text = balanceAmount + robuxPurchaseAmount - itemRobuxCost
+
+		return Roact.createElement(InteractiveAlert, {
+			screenSize = self.props.screenSize,
+			position = self.props.position,
+			anchorPoint = self.props.anchorPoint,
+			title = data.InsufficientFundsTitle,
+			middleContent = function()
+				return Roact.createElement(FitFrameVertical, {
+					BackgroundTransparency = 1,
+					width = UDim.new(1, 0),
+					FillDirection = Enum.FillDirection.Vertical,
+					HorizontalAlignment = Enum.HorizontalAlignment.Center,
+					VerticalAlignment = Enum.VerticalAlignment.Center,
+					contentPadding = UDim.new(0, 15),
+
+					[Roact.Ref] = self.contentRef,
+					[Roact.Change.AbsoluteSize] = self.changeContentSize,
+				}, {
+					ItemDetails = Roact.createElement(ProductDetails, {
+						layoutOrder = 1,
+						model = self.props.model,
+						itemIcon = self.props.itemIcon,
+						itemName = self.props.itemName,
+						itemRobuxCost = self.props.itemRobuxCost,
+					}),
+					Underline = Roact.createElement("Frame", {
+						LayoutOrder = 2,
+						BorderSizePixel = 0,
+						BackgroundColor3 = theme.Divider.Color,
+						BackgroundTransparency = theme.Divider.Transparency,
+						Size = UDim2.new(1, 0, 0, 1),
+					}),
+					ConfirmationFrame = Roact.createElement(FitFrameVertical, {
+						LayoutOrder = 3,
+						BackgroundTransparency = 1,
+						width = UDim.new(1, 0),
+						FillDirection = Enum.FillDirection.Horizontal,
+						HorizontalAlignment = Enum.HorizontalAlignment.Center,
+						VerticalAlignment = Enum.VerticalAlignment.Center,
+						contentPadding = UDim.new(0, 1),
+					}, {
+						WouldYouLikeText = Roact.createElement(FitTextLabel, {
+							LayoutOrder = 1,
+							BackgroundTransparency = 1,
+
+							width = FitTextLabel.Width.FitToText,
+							TextWrapped = true,
+							maximumWidth = self.state.contentSize.X * 0.8,
+
+							Font = font.Body.Font,
+							Text = data.BuyRobuxQuestion,
+							TextSize = font.BaseSize * font.Body.RelativeSize,
+							TextColor3 = theme.TextDefault.Color,
+						}),
+						RobuxIcon = Roact.createElement(ImageSetLabel, {
+							LayoutOrder = 2,
+							BackgroundTransparency = 1,
+
+							Position = UDim2.new(0, 5, 0, 5),
+							Size = UDim2.new(0, 24, 0, 24),
+							ScaleType = Enum.ScaleType.Stretch,
+							Image = iconscommonrobux,
+							ImageColor3 = theme.IconEmphasis.Color,
+							ImageTransparency = theme.IconEmphasis.Transparency,
+						}),
+						RemainingRobux = Roact.createElement(FitTextLabel, {
+							LayoutOrder = 3,
+							BackgroundTransparency = 1,
+
+							width = FitTextLabel.Width.FitToText,
+
+							Font = font.Body.Font,
+							Text = tostring(self.props.robuxPurchaseAmount),
+							TextSize = font.BaseSize * font.Body.RelativeSize,
+							TextColor3 = theme.TextEmphasis.Color,
+						}),
+					}),
+					DisclosureFrame = Roact.createElement(FitFrameVertical, {
+						LayoutOrder = 4,
+						BackgroundTransparency = 1,
+						width = UDim.new(1, 0),
+						FillDirection = Enum.FillDirection.Vertical,
+						HorizontalAlignment = Enum.HorizontalAlignment.Center,
+						VerticalAlignment = Enum.VerticalAlignment.Center,
+						contentPadding = UDim.new(0, 1),
+					}, {
+						DisclosurePayment = Roact.createElement(FitTextLabel, {
+							LayoutOrder = 1,
+							BackgroundTransparency = 1,
+
+							width = FitTextLabel.Width.FitToText,
+
+							Font = font.Footer.Font,
+							Text = data.DisclosurePayment,
+							TextSize = font.BaseSize * font.Footer.RelativeSize,
+							TextColor3 = theme.TextDefault.Color,
+							TextWrapped = true,
+						}),
+						DisclosureTerms = Roact.createElement(FitTextLabel, {
+							LayoutOrder = 2,
+							BackgroundTransparency = 1,
+
+							width = FitTextLabel.Width.FitToText,
+
+							Font = font.Footer.Font,
+							Text = data.DisclosureTerms,
+							TextSize = font.BaseSize * font.Footer.RelativeSize,
+							TextColor3 = theme.TextDefault.Color,
+						}),
+					}),
+				})
+			end,
+			buttonStackInfo = {
+				buttons = {
+					{
+						props = {
+							isDisabled = self.props.isDisabled,
+							onActivated = self.props.cancelPurchaseActivated,
+							text = data.ButtonCancel,
+							inputIcon = self.props.cancelControllerIcon,
+						},
+					},
+					{
+						buttonType = ButtonType.PrimarySystem,
+						props = {
+							isLoading = self.props.isLoading,
+							isDisabled = self.props.isDisabled,
+							isDelayedInput = self.props.isDelayedInput,
+							enableInputDelayed = self.props.enableInputDelayed,
+							delayInputSeconds = 3,
+							onActivated = self.props.buyItemActivated,
+							text = data.BuyRobuxButton,
+							inputIcon = self.props.buyItemControllerIcon,
+						},
+					},
+				},
+			},
+			footerContent = function()
+				local parts = string.split(data.RemainingBalance, " {robux} ")
+				local text2 = parts[1]
+				local text3 = parts[2]
+				return Roact.createElement(FitFrameVertical, {
+					BackgroundTransparency = 1,
+					width = UDim.new(1, 0),
+					FillDirection = Enum.FillDirection.Horizontal,
+					HorizontalAlignment = Enum.HorizontalAlignment.Center,
+					VerticalAlignment = Enum.VerticalAlignment.Center,
+					contentPadding = UDim.new(0, 1),
+
+					[Roact.Ref] = self.footerRef,
+					[Roact.Change.AbsoluteSize] = self.changeFooterSize,
+				}, {
+					RemainingBalanceBefore = Roact.createElement(FitTextLabel, {
+						LayoutOrder = 1,
+						BackgroundTransparency = 1,
+
+						width = FitTextLabel.Width.FitToText,
+
+						Font = font.Footer.Font,
+						Text = text2,
+						TextSize = font.BaseSize * font.Footer.RelativeSize,
+						TextColor3 = theme.TextDefault.Color,
+					}),
+					RobuxIcon = Roact.createElement(ImageSetLabel, {
+						LayoutOrder = 2,
+						BackgroundTransparency = 1,
+
+						Position = UDim2.new(0, 5, 0, 5),
+						Size = UDim2.new(0, IconSize.Small, 0, IconSize.Small),
+						ScaleType = Enum.ScaleType.Stretch,
+						Image = iconscommonrobux,
+						ImageColor3 = theme.IconEmphasis.Color,
+						ImageTransparency = theme.IconEmphasis.Transparency,
+					}),
+					RemainingRobux = Roact.createElement(FitTextLabel, {
+						LayoutOrder = 3,
+						BackgroundTransparency = 1,
+
+						width = FitTextLabel.Width.FitToText,
+
+						Font = font.Footer.Font,
+						Text = text,
+						TextSize = font.BaseSize * font.Footer.RelativeSize,
+						TextColor3 = theme.TextDefault.Color,
+					}),
+					RemainingBalanceAfter = Roact.createElement(FitTextLabel, {
+						LayoutOrder = 4,
+						BackgroundTransparency = 1,
+
+						width = FitTextLabel.Width.FitToText,
+
+						Font = font.Footer.Font,
+						Text = text3,
+						TextSize = font.BaseSize * font.Footer.RelativeSize,
+						TextColor3 = theme.TextDefault.Color,
+					}),
+				})
+			end,
+		})
+	end)
+end
+
+function ProductPurchaseRobuxUpsell:renderNewAlert()
+	local buyRobuxQuestion = self.props.isLuobu and "IAPExperience.RobuxUpsell.Text.BuyRobuxQuestionWithWarning"
+		or "IAPExperience.RobuxUpsell.Text.BuyRobuxQuestion"
+
+	local disclosureTerms = self.props.isVng and "IAPExperience.RobuxUpsell.Text.VNGDisclosureTerms"
+		or "IAPExperience.RobuxUpsell.Text.DisclosureTerms"
+
+	return withLocalization({
+		InsufficientFundsTitle = "IAPExperience.RobuxUpsell.Title.InsufficientFunds",
+		BuyRobuxQuestion = buyRobuxQuestion,
+		DisclosurePayment = "IAPExperience.RobuxUpsell.Text.DisclosurePayment",
+		DisclosureTerms = disclosureTerms,
+		RemainingBalance = "IAPExperience.RobuxUpsell.Text.RemainingBalance",
+		BuyRobuxButton = "IAPExperience.RobuxUpsell.Action.BuyRobux",
+		ButtonCancel = "IAPExperience.RobuxUpsell.Action.Cancel",
+		LoadingText = "IAPExperience.RobuxUpsell.Text.Loading",
+		NeedMoreRobux = "IAPExperience.RobuxUpsell.Text.NeedMoreRobux",
+		BonusBannerV1 = "IAPExperience.RobuxUpsell.Text.BonusBannerV1",
+		BonusBannerInfo = "IAPExperience.RobuxUpsell.Text.BonusBannerInfo",
+	})(function(data)
+		return withStyle(function(p)
+			local theme = p.Theme
+			local font = p.Font
+
+			local text = data.BuyRobuxQuestion .. " " .. utf8.char(57346) .. tostring(self.props.robuxPurchaseAmount)
+			local text2 = ""
+			if self.props.robuxPurchaseAmountBeforeBonus ~= nil then
+				local text3 = utf8.char(57346) .. "<s>" .. tostring(self.props.robuxPurchaseAmountBeforeBonus) .. "</s>"
+				local text4 = utf8.char(57346) .. tostring(self.props.robuxPurchaseAmount)
+				local text5 = text3 .. " " .. text4
+				text = data.BuyRobuxQuestion .. " " .. text5
+
+				local difference = self.props.robuxPurchaseAmount - self.props.robuxPurchaseAmountBeforeBonus
+				local text6 = utf8.char(57346) .. tostring(difference)
+				text2 = data.BonusBannerV1:gsub("{robux}", text6)
+			end
+
+			return Roact.createElement(InteractiveAlert, {
+				screenSize = self.props.screenSize,
+				position = self.props.position,
+				anchorPoint = self.props.anchorPoint,
+				title = data.NeedMoreRobux,
+				middleContent = function()
+					return Roact.createElement(FitFrameVertical, {
+						BackgroundTransparency = 1,
+						width = UDim.new(1, 0),
+						FillDirection = Enum.FillDirection.Vertical,
+						HorizontalAlignment = Enum.HorizontalAlignment.Center,
+						VerticalAlignment = Enum.VerticalAlignment.Center,
+						contentPadding = UDim.new(0, 15),
+
+						[Roact.Ref] = self.contentRef,
+						[Roact.Change.AbsoluteSize] = self.changeContentSize,
+					}, {
+						ItemDetails = Roact.createElement(ProductDetails, {
+							layoutOrder = 1,
+							model = self.props.model,
+							itemIcon = self.props.itemIcon,
+							itemName = self.props.itemName,
+							itemRobuxCost = self.props.itemRobuxCost,
+						}),
+						Underline = Roact.createElement("Frame", {
+							LayoutOrder = 2,
+							BorderSizePixel = 0,
+							BackgroundColor3 = theme.Divider.Color,
+							BackgroundTransparency = theme.Divider.Transparency,
+							Size = UDim2.new(1, 0, 0, 1),
+						}),
+						ConfirmationFrame = Roact.createElement(FitFrameVertical, {
+							LayoutOrder = 3,
+							BackgroundTransparency = 1,
+							width = UDim.new(1, 0),
+							FillDirection = Enum.FillDirection.Horizontal,
+							HorizontalAlignment = Enum.HorizontalAlignment.Center,
+							VerticalAlignment = Enum.VerticalAlignment.Center,
+							contentPadding = UDim.new(0, 1),
+						}, {
+							WouldYouLikeText = Roact.createElement(FitTextLabel, {
+								LayoutOrder = 1,
+								BackgroundTransparency = 1,
+
+								width = FitTextLabel.Width.FitToText,
+								TextWrapped = true,
+								maximumWidth = self.state.contentSize.X * 0.8,
+								RichText = true,
+
+								Font = font.Body.Font,
+								Text = text,
+								TextSize = font.BaseSize * font.Body.RelativeSize,
+								TextColor3 = theme.TextDefault.Color,
+							}),
+						}),
+						DisclosureFrame = Roact.createElement(FitFrameVertical, {
+							LayoutOrder = 4,
+							BackgroundTransparency = 1,
+							width = UDim.new(1, 0),
+							FillDirection = Enum.FillDirection.Vertical,
+							HorizontalAlignment = Enum.HorizontalAlignment.Center,
+							VerticalAlignment = Enum.VerticalAlignment.Center,
+							contentPadding = UDim.new(0, 1),
+						}, {
+							DisclosurePayment = Roact.createElement(FitTextLabel, {
+								LayoutOrder = 1,
+								BackgroundTransparency = 1,
+
+								width = FitTextLabel.Width.FitToText,
+
+								Font = font.Footer.Font,
+								Text = data.DisclosurePayment,
+								TextSize = font.BaseSize * font.Footer.RelativeSize,
+								TextColor3 = theme.TextDefault.Color,
+								TextWrapped = true,
+							}),
+							DisclosureTerms = Roact.createElement(FitTextLabel, {
+								LayoutOrder = 2,
+								BackgroundTransparency = 1,
+
+								width = FitTextLabel.Width.FitToText,
+
+								Font = font.Footer.Font,
+								Text = data.DisclosureTerms,
+								TextSize = font.BaseSize * font.Footer.RelativeSize,
+								TextColor3 = theme.TextDefault.Color,
+							}),
+						}),
+					})
+				end,
+				buttonStackInfo = {
+					buttons = {
+						{
+							props = {
+								isDisabled = self.props.isDisabled,
+								onActivated = self.props.cancelPurchaseActivated,
+								text = data.ButtonCancel,
+								inputIcon = self.props.cancelControllerIcon,
+							},
+						},
+						{
+							buttonType = ButtonType.PrimarySystem,
+							props = {
+								isLoading = self.props.isLoading,
+								isDisabled = self.props.isDisabled,
+								isDelayedInput = self.props.isDelayedInput,
+								enableInputDelayed = self.props.enableInputDelayed,
+								delayInputSeconds = 3,
+								onActivated = self.props.buyItemActivated,
+								text = data.BuyRobuxButton,
+								inputIcon = self.props.buyItemControllerIcon,
+							},
+						},
+					},
+				},
+				footerContent = function()
+					return self:renderFooterExperiment(p, text2, data.BonusBannerInfo)
+				end,
+			})
+		end)
+	end)
+end
+
+function ProductPurchaseRobuxUpsell:renderFooterExperiment(p, text, text2)
+	local font = p.Font
+	local flint = Colors.Flint
+
+	if text == "" then
+		return nil
+	end
+
+	return Roact.createElement(FitFrameVertical, {
+		BackgroundTransparency = 1,
+		width = UDim.new(1, 0),
+		margin = { top = 0, bottom = -24, left = -24, right = -24 },
+		[Roact.Ref] = self.footerRef,
+		[Roact.Change.AbsoluteSize] = self.changeFooterSize,
+	}, {
+		Banner = Roact.createElement("ImageLabel", {
+			BackgroundTransparency = 1,
+			LayoutOrder = 2,
+			Image = "rbxasset://textures/ui/BottomRoundedRect8px.png",
+			ImageColor3 = Color3.fromRGB(239, 215, 140),
+			Size = UDim2.new(1, 0, 0, 40),
+			AutomaticSize = Enum.AutomaticSize.Y,
+			ScaleType = Enum.ScaleType.Slice,
+			SliceCenter = Rect.new(8, 0, 24, 16),
+		}, {
+			BannerContent = Roact.createElement(FitFrameVertical, {
+				LayoutOrder = 2,
+				BackgroundTransparency = 1,
+				width = UDim.new(1, 0),
+				margin = { top = 12, bottom = 0, left = 0, right = 0 },
+				FillDirection = Enum.FillDirection.Horizontal,
+				HorizontalAlignment = Enum.HorizontalAlignment.Center,
+				VerticalAlignment = Enum.VerticalAlignment.Center,
+			}, {
+				BonusBefore = Roact.createElement("TextLabel", {
+					LayoutOrder = 1,
+					BackgroundTransparency = 1,
+					AutomaticSize = Enum.AutomaticSize.XY,
+					RichText = true,
+					FontFace = normalizeFontFace(p.Tokens.Typography.CaptionSmall.Font),
+					Text = text,
+					TextSize = font.BaseSize * font.Footer.RelativeSize,
+					TextColor3 = flint,
+					TextWrap = true,
+				}),
+				InfoIcon = if FFlagLowCogsBannerInfoIcon
+					then InfoIconWithTooltip({
+						text = text2,
+						layoutOrder = 2,
+						color = flint,
+						eventActivated = self.bonusBannerInfoIconStateChange,
+					})
+					else nil,
+			}),
+		}),
+	})
+end
+
+return ProductPurchaseRobuxUpsell

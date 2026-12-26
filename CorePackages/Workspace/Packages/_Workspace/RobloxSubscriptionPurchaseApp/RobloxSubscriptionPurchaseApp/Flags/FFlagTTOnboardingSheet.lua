@@ -1,0 +1,6 @@
+local RobloxSubscriptionPurchaseApp = script:FindFirstAncestor("RobloxSubscriptionPurchaseApp")
+local parent = RobloxSubscriptionPurchaseApp.Parent
+
+local FFlagSubscriptionSheetCampaignLocalizations = require(parent.SharedFlags).FFlagSubscriptionSheetCampaignLocalizations
+
+return game:DefineFastFlag("TTOnboardingSheet2", false) and FFlagSubscriptionSheetCampaignLocalizations

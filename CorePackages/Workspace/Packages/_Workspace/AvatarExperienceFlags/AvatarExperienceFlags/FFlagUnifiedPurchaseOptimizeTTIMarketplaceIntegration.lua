@@ -1,0 +1,7 @@
+local AvatarExperienceFlags = script:FindFirstAncestor("AvatarExperienceFlags")
+local parent = AvatarExperienceFlags.Parent
+
+local FFlagUnifiedPurchaseOptimizeTTIMarketplace = require(parent.SharedFlags).FFlagUnifiedPurchaseOptimizeTTIMarketplace
+
+return game:DefineFastFlag("UnifiedPurchaseOptimizeTTIMarketplaceIntegration", false)
+	and FFlagUnifiedPurchaseOptimizeTTIMarketplace

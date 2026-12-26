@@ -1,0 +1,20 @@
+local UserProfiles = script:FindFirstAncestor("UserProfiles")
+local parent = UserProfiles.Parent
+local ApolloLocalState = require(parent.ApolloLocalState)
+local queries = ApolloLocalState.queries
+
+return {
+	userProfilesCombinedNameByUserIds = queries.userProfilesCombinedNameByUserIds,
+	userProfilesCombinedNameAndAliasByUserIds = queries.userProfilesCombinedNameAndAliasByUserIds,
+	userProfilesCombinedNameAndUsernameByUserIds = queries.userProfilesCombinedNameAndUsernameByUserIds,
+	userProfilesBasicNamesByUserIds = queries.userProfilesBasicNamesByUserIds,
+	userProfilesAllNamesByUserIds = queries.userProfilesAllNamesByUserIds,
+	userProfilesDisplayNameAndUsernameByUserIds = queries.userProfilesDisplayNameAndUsernameByUserIds,
+	userProfilesDisplayUserPlatformNamesByUserIds = queries.userProfilesDisplayUserPlatformNamesByUserIds,
+	userProfilesInExperienceNamesByUserIds = queries.userProfilesInExperienceNamesByUserIds,
+	userProfilesCombinedAndPlatformByUserIds = queries.userProfilesCombinedAndPlatformByUserIds,
+	userProfilesPlatformNamesByUserIds = queries.userProfilesPlatformNamesByUserIds,
+	userProfilesPlatformProfileIdsByUserIds = queries.userProfilesPlatformProfileIdsByUserIds,
+	userProfilesCombinedNameUsernameAndIsVerifiedByUserIds = queries.userProfilesCombinedNameUsernameAndIsVerifiedByUserIds,
+	userProfilesFriendsLandingQueryByUserIds = queries.userProfilesFriendsLandingQueryByUserIds,
+}

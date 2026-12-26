@@ -1,0 +1,4 @@
+local FFlagLuaAppEdpConsoleMediaGalleryVideo = require(script.Parent.FFlagLuaAppEdpConsoleMediaGalleryVideo)
+
+return FFlagLuaAppEdpConsoleMediaGalleryVideo
+	and game:DefineFastFlag("LuaAppEdpConsoleMediaGalleryVideoPlayIcon", false)

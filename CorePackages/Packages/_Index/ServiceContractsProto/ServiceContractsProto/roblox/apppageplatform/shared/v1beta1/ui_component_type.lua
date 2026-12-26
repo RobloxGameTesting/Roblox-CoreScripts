@@ -1,0 +1,905 @@
+local proto = require(script.Parent.Parent.Parent.Parent.Parent.proto)
+local typeRegistry = require(script.Parent.Parent.Parent.Parent.Parent.proto.typeRegistry)
+
+local v = {}
+
+v.UiComponentType = {
+	fromNumber = function(value: number): string?
+		if value == 0 then
+			return "UI_COMPONENT_TYPE_INVALID"
+		elseif value == 1 then
+			return "UI_COMPONENT_TYPE_FEED"
+		elseif value == 10 then
+			return "UI_COMPONENT_TYPE_COLLECTION_CAROUSEL"
+		elseif value == 11 then
+			return "UI_COMPONENT_TYPE_COLLECTION_GRID"
+		elseif value == 12 then
+			return "UI_COMPONENT_TYPE_SINGLE_ITEM_COLLECTION"
+		elseif value == 13 then
+			return "UI_COMPONENT_TYPE_COLLECTION_CAROUSEL_PLACEHOLDER"
+		elseif value == 14 then
+			return "UI_COMPONENT_TYPE_VARIABLE_ITEM_WIDTH_CAROUSEL"
+		elseif value == 15 then
+			return "UI_COMPONENT_TYPE_OPTION_SELECTOR_COLLECTION"
+		elseif value == 17 then
+			return "UI_COMPONENT_TYPE_COLLECTION_SLOTS_LAYOUT"
+		elseif value == 18 then
+			return "UI_COMPONENT_TYPE_COLLECTION_GRID_PLACEHOLDER"
+		elseif value == 19 then
+			return "UI_COMPONENT_TYPE_OPTION_SELECTOR_FEED"
+		elseif value == 20 then
+			return "UI_COMPONENT_TYPE_OPTION_SELECTOR_ROW"
+		elseif value == 100 then
+			return "UI_COMPONENT_TYPE_TILE"
+		elseif value == 101 then
+			return "UI_COMPONENT_TYPE_GAME_TILE"
+		elseif value == 102 then
+			return "UI_COMPONENT_TYPE_SEE_ALL_TILE"
+		elseif value == 103 then
+			return "UI_COMPONENT_TYPE_BADGE_TILE"
+		elseif value == 104 then
+			return "UI_COMPONENT_TYPE_SONG_TILE"
+		elseif value == 105 then
+			return "UI_COMPONENT_TYPE_EVENT_TILE"
+		elseif value == 106 then
+			return "UI_COMPONENT_TYPE_PLACEHOLDER_TILE"
+		elseif value == 107 then
+			return "UI_COMPONENT_TYPE_SPONSORED_TWO_BY_ONE_TILE"
+		elseif value == 108 then
+			return "UI_COMPONENT_TYPE_SPONSORED_ONE_BY_TWO_TILE"
+		elseif value == 109 then
+			return "UI_COMPONENT_TYPE_USER_SEARCH_TILE"
+		elseif value == 110 then
+			return "UI_COMPONENT_TYPE_INTERACTABLE_TILE_WRAPPER"
+		elseif value == 200 then
+			return "UI_COMPONENT_TYPE_BUTTON"
+		elseif value == 201 then
+			return "UI_COMPONENT_TYPE_IMAGE"
+		elseif value == 202 then
+			return "UI_COMPONENT_TYPE_TEXT"
+		elseif value == 203 then
+			return "UI_COMPONENT_TYPE_VIEW"
+		elseif value == 204 then
+			return "UI_COMPONENT_TYPE_DIVIDER"
+		elseif value == 205 then
+			return "UI_COMPONENT_TYPE_DIALOG"
+		elseif value == 206 then
+			return "UI_COMPONENT_TYPE_TEXT_ICON_ROW"
+		elseif value == 207 then
+			return "UI_COMPONENT_TYPE_TEXT_PILL"
+		elseif value == 208 then
+			return "UI_COMPONENT_TYPE_SECTION_HEADER"
+		elseif value == 209 then
+			return "UI_COMPONENT_TYPE_SLOT_OVERLAY"
+		elseif value == 210 then
+			return "UI_COMPONENT_TYPE_TILE_FOOTER"
+		elseif value == 211 then
+			return "UI_COMPONENT_TYPE_ATTRIBUTION_ROW"
+		elseif value == 212 then
+			return "UI_COMPONENT_TYPE_GAME_TILE_ACTIVE_FRIENDS_FOOTER"
+		elseif value == 213 then
+			return "UI_COMPONENT_TYPE_HERO_UNIT"
+		elseif value == 214 then
+			return "UI_COMPONENT_TYPE_HOLD_TO_PLAY"
+		elseif value == 215 then
+			return "UI_COMPONENT_TYPE_PLAY_BUTTON"
+		elseif value == 216 then
+			return "UI_COMPONENT_TYPE_COUNTDOWN_TEXT_ICON_ROW"
+		elseif value == 217 then
+			return "UI_COMPONENT_TYPE_INFO_TABLE"
+		elseif value == 218 then
+			return "UI_COMPONENT_TYPE_INFO_TABLE_CELL"
+		elseif value == 219 then
+			return "UI_COMPONENT_TYPE_CHIP"
+		elseif value == 220 then
+			return "UI_COMPONENT_TYPE_DUAL_ACTION_CHIP"
+		elseif value == 221 then
+			return "UI_COMPONENT_TYPE_EXPANDABLE_TEXT"
+		elseif value == 222 then
+			return "UI_COMPONENT_TYPE_ASSOCIATED_ITEMS_ROW"
+		elseif value == 223 then
+			return "UI_COMPONENT_TYPE_OVERFLOW_MENU"
+		elseif value == 224 then
+			return "UI_COMPONENT_TYPE_DETAILS_PAGE_IMAGE_HEADER"
+		elseif value == 225 then
+			return "UI_COMPONENT_TYPE_CARD"
+		elseif value == 226 then
+			return "UI_COMPONENT_TYPE_TABS"
+		elseif value == 227 then
+			return "UI_COMPONENT_TYPE_ACTION_BAR"
+		elseif value == 228 then
+			return "UI_COMPONENT_TYPE_ICON"
+		elseif value == 229 then
+			return "UI_COMPONENT_TYPE_CIRCLE_ICON"
+		elseif value == 230 then
+			return "UI_COMPONENT_TYPE_CONTENT_RATING_LABEL"
+		elseif value == 231 then
+			return "UI_COMPONENT_TYPE_PLAY_BUTTON_CONTEXTUAL_MESSAGE"
+		elseif value == 232 then
+			return "UI_COMPONENT_TYPE_MEDIA_GALLERY"
+		elseif value == 233 then
+			return "UI_COMPONENT_TYPE_CONTENT_ROW"
+		elseif value == 234 then
+			return "UI_COMPONENT_TYPE_LINK_TEXT"
+		elseif value == 235 then
+			return "UI_COMPONENT_TYPE_COACHMARK"
+		elseif value == 236 then
+			return "UI_COMPONENT_TYPE_BADGE"
+		elseif value == 237 then
+			return "UI_COMPONENT_TYPE_SUBSCRIPTION_CELL"
+		elseif value == 238 then
+			return "UI_COMPONENT_TYPE_SHEET_FULL_BLEED"
+		elseif value == 239 then
+			return "UI_COMPONENT_TYPE_SYSTEM_BANNER"
+		elseif value == 240 then
+			return "UI_COMPONENT_TYPE_PLAY_WITH_REWARD"
+		elseif value == 241 then
+			return "UI_COMPONENT_TYPE_ICON_BUTTON"
+		elseif value == 242 then
+			return "UI_COMPONENT_TYPE_AGE_CHECK_UPSELL_ROW"
+		elseif value == 243 then
+			return "UI_COMPONENT_TYPE_PAGE_HEADER"
+		elseif value == 244 then
+			return "UI_COMPONENT_TYPE_AVATAR_GROUP"
+		elseif value == 245 then
+			return "UI_COMPONENT_TYPE_TOOLTIP"
+		elseif value == 246 then
+			return "UI_COMPONENT_TYPE_AI_OVERVIEW"
+		elseif value == 247 then
+			return "UI_COMPONENT_TYPE_SKELETON"
+		elseif value == 248 then
+			return "UI_COMPONENT_TYPE_PLACEHOLDER"
+		elseif value == 249 then
+			return "UI_COMPONENT_TYPE_PLACEHOLDER_WRAPPER"
+		elseif value == 250 then
+			return "UI_COMPONENT_TYPE_REVEAL_TEXT"
+		elseif value == 251 then
+			return "UI_COMPONENT_TYPE_SHIMMER_TEXT"
+		elseif value == 252 then
+			return "UI_COMPONENT_TYPE_APP_DOWNLOAD_BUTTON"
+		elseif value == 253 then
+			return "UI_COMPONENT_TYPE_LOGO"
+		elseif value == 254 then
+			return "UI_COMPONENT_TYPE_FEEDBACK_BANNER"
+		elseif value == 255 then
+			return "UI_COMPONENT_TYPE_GAME_SORT_DROP_DOWN"
+		elseif value == 256 then
+			return "UI_COMPONENT_TYPE_LAYERED_CONTAINER"
+		elseif value == 257 then
+			return "UI_COMPONENT_TYPE_BACKGROUND_BLUR"
+		elseif value == 258 then
+			return "UI_COMPONENT_TYPE_VIRTUAL_GAME_ITEM_TEXT"
+		elseif value == 259 then
+			return "UI_COMPONENT_TYPE_VIDEO_PLAYER"
+		elseif value == 260 then
+			return "UI_COMPONENT_TYPE_VERTICAL_LIST_WITH_IMPRESSIONS"
+		elseif value == 261 then
+			return "UI_COMPONENT_TYPE_REVEAL_ROWS_BUTTON_WITH_DIVIDER"
+		elseif value == 262 then
+			return "UI_COMPONENT_TYPE_HERO_UNIT_BOTTOM_ROW"
+		elseif value == 263 then
+			return "UI_COMPONENT_TYPE_HOME_USER_INFO_WIDGET"
+		elseif value == 264 then
+			return "UI_COMPONENT_TYPE_GAME_TILE_HIDDEN_STATE"
+		elseif value == 265 then
+			return "UI_COMPONENT_TYPE_PLUS_EARLY_ACCESS_UPSELL"
+		elseif value == 266 then
+			return "UI_COMPONENT_TYPE_TOGGLE"
+		elseif value == 267 then
+			return "UI_COMPONENT_TYPE_LIST_ROOT"
+		elseif value == 268 then
+			return "UI_COMPONENT_TYPE_LIST_ITEM"
+		elseif value == 269 then
+			return "UI_COMPONENT_TYPE_MARKDOWN_TEXT"
+		elseif value == 270 then
+			return "UI_COMPONENT_TYPE_SIGN_UP_FORM"
+		elseif value == 271 then
+			return "UI_COMPONENT_TYPE_BANNER_CONTEXT"
+		elseif value == 272 then
+			return "UI_COMPONENT_TYPE_VIEWPORT_VISIBILITY"
+		elseif value == 273 then
+			return "UI_COMPONENT_TYPE_PROGRESS"
+		elseif value == 274 then
+			return "UI_COMPONENT_TYPE_LINE_LIMITED_TEXT"
+		elseif value == 275 then
+			return "UI_COMPONENT_TYPE_CUSTOM_FORM"
+		elseif value == 276 then
+			return "UI_COMPONENT_TYPE_ACCORDION"
+		elseif value == 277 then
+			return "UI_COMPONENT_TYPE_ACCORDION_ITEM"
+		elseif value == 278 then
+			return "UI_COMPONENT_TYPE_CONFIG_DRIVEN_FORM"
+		elseif value == 279 then
+			return "UI_COMPONENT_TYPE_EXPANDABLE_LIST_ROOT"
+		elseif value == 280 then
+			return "UI_COMPONENT_TYPE_SEARCH_AUTOCOMPLETE_SUGGESTION"
+		elseif value == 281 then
+			return "UI_COMPONENT_TYPE_REACTIONS"
+		elseif value == 282 then
+			return "UI_COMPONENT_TYPE_BANNER"
+		elseif value == 283 then
+			return "UI_COMPONENT_TYPE_SHEET"
+		elseif value == 284 then
+			return "UI_COMPONENT_TYPE_EXPANDABLE_LIST_ITEM"
+		elseif value == 285 then
+			return "UI_COMPONENT_TYPE_STATUS_BADGE"
+		elseif value == 286 then
+			return "UI_COMPONENT_TYPE_MURAL_SECTION"
+		elseif value == 287 then
+			return "UI_COMPONENT_TYPE_STATUS_INDICATOR"
+		elseif value == 288 then
+			return "UI_COMPONENT_TYPE_RATING"
+		elseif value == 289 then
+			return "UI_COMPONENT_TYPE_FLOATING_BANNER"
+		elseif value == 290 then
+			return "UI_COMPONENT_TYPE_DROPDOWN_CHIP"
+		elseif value == 291 then
+			return "UI_COMPONENT_TYPE_FULL_BLEED_HERO"
+		elseif value == 292 then
+			return "UI_COMPONENT_TYPE_AVATAR_ICON"
+		elseif value == 293 then
+			return "UI_COMPONENT_TYPE_LOADING"
+		elseif value == 294 then
+			return "UI_COMPONENT_TYPE_AVATAR"
+		elseif value == 295 then
+			return "UI_COMPONENT_TYPE_CHECKBOX"
+		elseif value == 300 then
+			return "UI_COMPONENT_TYPE_FOCUS_NAV_ACTIONS"
+		elseif value == 400 then
+			return "UI_COMPONENT_TYPE_FRAGMENT"
+		elseif value == 401 then
+			return "UI_COMPONENT_TYPE_EXPERIMENTAL"
+		elseif value == 500 then
+			return "UI_COMPONENT_TYPE_VERTICAL_FEED"
+		elseif value == 501 then
+			return "UI_COMPONENT_TYPE_SNAPPING_FEED"
+		elseif value == 600 then
+			return "UI_COMPONENT_TYPE_CATALOG_VIRTUALIZED_FEED"
+		elseif value == 601 then
+			return "UI_COMPONENT_TYPE_CATALOG_ITEM_GROUP"
+		elseif value == 602 then
+			return "UI_COMPONENT_TYPE_CATALOG_ITEM_CAROUSEL"
+		elseif value == 603 then
+			return "UI_COMPONENT_TYPE_CATALOG_CATEGORY_MENU"
+		elseif value == 604 then
+			return "UI_COMPONENT_TYPE_CATALOG_HERO_UNIT"
+		elseif value == 605 then
+			return "UI_COMPONENT_TYPE_MARKETPLACE_FAVORITES_CATEGORY_MENU"
+		elseif value == 606 then
+			return "UI_COMPONENT_TYPE_CATALOG_ITEM_GRID"
+		elseif value == 607 then
+			return "UI_COMPONENT_TYPE_ITEM_MEDIA_HEADER"
+		elseif value == 608 then
+			return "UI_COMPONENT_TYPE_CATALOG_ITEM_CARD"
+		elseif value == 700 then
+			return "UI_COMPONENT_TYPE_FILTER_PILLS_CAROUSEL"
+		elseif value == 701 then
+			return "UI_COMPONENT_TYPE_PILL_TABS_CAROUSEL"
+		elseif value == 800 then
+			return "UI_COMPONENT_TYPE_USER_LIST"
+		elseif value == 801 then
+			return "UI_COMPONENT_TYPE_FRIEND_REQUEST_BUTTON"
+		elseif value == 802 then
+			return "UI_COMPONENT_TYPE_FRIEND_CAROUSEL"
+		elseif value == 803 then
+			return "UI_COMPONENT_TYPE_PYMK_CAROUSEL"
+		elseif value == 804 then
+			return "UI_COMPONENT_TYPE_FRIENDS_OWNED_CHIP"
+		elseif value == 900 then
+			return "UI_COMPONENT_TYPE_GROUP_FORUM_POST_PREVIEW"
+		elseif value == 901 then
+			return "UI_COMPONENT_TYPE_GROUP_SIDEBAR"
+		elseif value == 902 then
+			return "UI_COMPONENT_TYPE_GROUP_SECTION"
+		elseif value == 903 then
+			return "UI_COMPONENT_TYPE_GROUP_HEADER"
+		elseif value == 904 then
+			return "UI_COMPONENT_TYPE_GROUP_MEMBERS_LIST"
+		elseif value == 1000 then
+			return "UI_COMPONENT_TYPE_PARENTAL_CONTROLS_BAR_CHART"
+		elseif value == 9999 then
+			return "UI_COMPONENT_TYPE_MOCK_COMPONENT"
+		end
+		return nil
+	end,
+
+	toNumber = function(kind: string)
+		if kind == "UI_COMPONENT_TYPE_INVALID" then
+			return 0
+		elseif kind == "UI_COMPONENT_TYPE_FEED" then
+			return 1
+		elseif kind == "UI_COMPONENT_TYPE_COLLECTION_CAROUSEL" then
+			return 10
+		elseif kind == "UI_COMPONENT_TYPE_COLLECTION_GRID" then
+			return 11
+		elseif kind == "UI_COMPONENT_TYPE_SINGLE_ITEM_COLLECTION" then
+			return 12
+		elseif kind == "UI_COMPONENT_TYPE_COLLECTION_CAROUSEL_PLACEHOLDER" then
+			return 13
+		elseif kind == "UI_COMPONENT_TYPE_VARIABLE_ITEM_WIDTH_CAROUSEL" then
+			return 14
+		elseif kind == "UI_COMPONENT_TYPE_OPTION_SELECTOR_COLLECTION" then
+			return 15
+		elseif kind == "UI_COMPONENT_TYPE_COLLECTION_SLOTS_LAYOUT" then
+			return 17
+		elseif kind == "UI_COMPONENT_TYPE_COLLECTION_GRID_PLACEHOLDER" then
+			return 18
+		elseif kind == "UI_COMPONENT_TYPE_OPTION_SELECTOR_FEED" then
+			return 19
+		elseif kind == "UI_COMPONENT_TYPE_OPTION_SELECTOR_ROW" then
+			return 20
+		elseif kind == "UI_COMPONENT_TYPE_TILE" then
+			return 100
+		elseif kind == "UI_COMPONENT_TYPE_GAME_TILE" then
+			return 101
+		elseif kind == "UI_COMPONENT_TYPE_SEE_ALL_TILE" then
+			return 102
+		elseif kind == "UI_COMPONENT_TYPE_BADGE_TILE" then
+			return 103
+		elseif kind == "UI_COMPONENT_TYPE_SONG_TILE" then
+			return 104
+		elseif kind == "UI_COMPONENT_TYPE_EVENT_TILE" then
+			return 105
+		elseif kind == "UI_COMPONENT_TYPE_PLACEHOLDER_TILE" then
+			return 106
+		elseif kind == "UI_COMPONENT_TYPE_SPONSORED_TWO_BY_ONE_TILE" then
+			return 107
+		elseif kind == "UI_COMPONENT_TYPE_SPONSORED_ONE_BY_TWO_TILE" then
+			return 108
+		elseif kind == "UI_COMPONENT_TYPE_USER_SEARCH_TILE" then
+			return 109
+		elseif kind == "UI_COMPONENT_TYPE_INTERACTABLE_TILE_WRAPPER" then
+			return 110
+		elseif kind == "UI_COMPONENT_TYPE_BUTTON" then
+			return 200
+		elseif kind == "UI_COMPONENT_TYPE_IMAGE" then
+			return 201
+		elseif kind == "UI_COMPONENT_TYPE_TEXT" then
+			return 202
+		elseif kind == "UI_COMPONENT_TYPE_VIEW" then
+			return 203
+		elseif kind == "UI_COMPONENT_TYPE_DIVIDER" then
+			return 204
+		elseif kind == "UI_COMPONENT_TYPE_DIALOG" then
+			return 205
+		elseif kind == "UI_COMPONENT_TYPE_TEXT_ICON_ROW" then
+			return 206
+		elseif kind == "UI_COMPONENT_TYPE_TEXT_PILL" then
+			return 207
+		elseif kind == "UI_COMPONENT_TYPE_SECTION_HEADER" then
+			return 208
+		elseif kind == "UI_COMPONENT_TYPE_SLOT_OVERLAY" then
+			return 209
+		elseif kind == "UI_COMPONENT_TYPE_TILE_FOOTER" then
+			return 210
+		elseif kind == "UI_COMPONENT_TYPE_ATTRIBUTION_ROW" then
+			return 211
+		elseif kind == "UI_COMPONENT_TYPE_GAME_TILE_ACTIVE_FRIENDS_FOOTER" then
+			return 212
+		elseif kind == "UI_COMPONENT_TYPE_HERO_UNIT" then
+			return 213
+		elseif kind == "UI_COMPONENT_TYPE_HOLD_TO_PLAY" then
+			return 214
+		elseif kind == "UI_COMPONENT_TYPE_PLAY_BUTTON" then
+			return 215
+		elseif kind == "UI_COMPONENT_TYPE_COUNTDOWN_TEXT_ICON_ROW" then
+			return 216
+		elseif kind == "UI_COMPONENT_TYPE_INFO_TABLE" then
+			return 217
+		elseif kind == "UI_COMPONENT_TYPE_INFO_TABLE_CELL" then
+			return 218
+		elseif kind == "UI_COMPONENT_TYPE_CHIP" then
+			return 219
+		elseif kind == "UI_COMPONENT_TYPE_DUAL_ACTION_CHIP" then
+			return 220
+		elseif kind == "UI_COMPONENT_TYPE_EXPANDABLE_TEXT" then
+			return 221
+		elseif kind == "UI_COMPONENT_TYPE_ASSOCIATED_ITEMS_ROW" then
+			return 222
+		elseif kind == "UI_COMPONENT_TYPE_OVERFLOW_MENU" then
+			return 223
+		elseif kind == "UI_COMPONENT_TYPE_DETAILS_PAGE_IMAGE_HEADER" then
+			return 224
+		elseif kind == "UI_COMPONENT_TYPE_CARD" then
+			return 225
+		elseif kind == "UI_COMPONENT_TYPE_TABS" then
+			return 226
+		elseif kind == "UI_COMPONENT_TYPE_ACTION_BAR" then
+			return 227
+		elseif kind == "UI_COMPONENT_TYPE_ICON" then
+			return 228
+		elseif kind == "UI_COMPONENT_TYPE_CIRCLE_ICON" then
+			return 229
+		elseif kind == "UI_COMPONENT_TYPE_CONTENT_RATING_LABEL" then
+			return 230
+		elseif kind == "UI_COMPONENT_TYPE_PLAY_BUTTON_CONTEXTUAL_MESSAGE" then
+			return 231
+		elseif kind == "UI_COMPONENT_TYPE_MEDIA_GALLERY" then
+			return 232
+		elseif kind == "UI_COMPONENT_TYPE_CONTENT_ROW" then
+			return 233
+		elseif kind == "UI_COMPONENT_TYPE_LINK_TEXT" then
+			return 234
+		elseif kind == "UI_COMPONENT_TYPE_COACHMARK" then
+			return 235
+		elseif kind == "UI_COMPONENT_TYPE_BADGE" then
+			return 236
+		elseif kind == "UI_COMPONENT_TYPE_SUBSCRIPTION_CELL" then
+			return 237
+		elseif kind == "UI_COMPONENT_TYPE_SHEET_FULL_BLEED" then
+			return 238
+		elseif kind == "UI_COMPONENT_TYPE_SYSTEM_BANNER" then
+			return 239
+		elseif kind == "UI_COMPONENT_TYPE_PLAY_WITH_REWARD" then
+			return 240
+		elseif kind == "UI_COMPONENT_TYPE_ICON_BUTTON" then
+			return 241
+		elseif kind == "UI_COMPONENT_TYPE_AGE_CHECK_UPSELL_ROW" then
+			return 242
+		elseif kind == "UI_COMPONENT_TYPE_PAGE_HEADER" then
+			return 243
+		elseif kind == "UI_COMPONENT_TYPE_AVATAR_GROUP" then
+			return 244
+		elseif kind == "UI_COMPONENT_TYPE_TOOLTIP" then
+			return 245
+		elseif kind == "UI_COMPONENT_TYPE_AI_OVERVIEW" then
+			return 246
+		elseif kind == "UI_COMPONENT_TYPE_SKELETON" then
+			return 247
+		elseif kind == "UI_COMPONENT_TYPE_PLACEHOLDER" then
+			return 248
+		elseif kind == "UI_COMPONENT_TYPE_PLACEHOLDER_WRAPPER" then
+			return 249
+		elseif kind == "UI_COMPONENT_TYPE_REVEAL_TEXT" then
+			return 250
+		elseif kind == "UI_COMPONENT_TYPE_SHIMMER_TEXT" then
+			return 251
+		elseif kind == "UI_COMPONENT_TYPE_APP_DOWNLOAD_BUTTON" then
+			return 252
+		elseif kind == "UI_COMPONENT_TYPE_LOGO" then
+			return 253
+		elseif kind == "UI_COMPONENT_TYPE_FEEDBACK_BANNER" then
+			return 254
+		elseif kind == "UI_COMPONENT_TYPE_GAME_SORT_DROP_DOWN" then
+			return 255
+		elseif kind == "UI_COMPONENT_TYPE_LAYERED_CONTAINER" then
+			return 256
+		elseif kind == "UI_COMPONENT_TYPE_BACKGROUND_BLUR" then
+			return 257
+		elseif kind == "UI_COMPONENT_TYPE_VIRTUAL_GAME_ITEM_TEXT" then
+			return 258
+		elseif kind == "UI_COMPONENT_TYPE_VIDEO_PLAYER" then
+			return 259
+		elseif kind == "UI_COMPONENT_TYPE_VERTICAL_LIST_WITH_IMPRESSIONS" then
+			return 260
+		elseif kind == "UI_COMPONENT_TYPE_REVEAL_ROWS_BUTTON_WITH_DIVIDER" then
+			return 261
+		elseif kind == "UI_COMPONENT_TYPE_HERO_UNIT_BOTTOM_ROW" then
+			return 262
+		elseif kind == "UI_COMPONENT_TYPE_HOME_USER_INFO_WIDGET" then
+			return 263
+		elseif kind == "UI_COMPONENT_TYPE_GAME_TILE_HIDDEN_STATE" then
+			return 264
+		elseif kind == "UI_COMPONENT_TYPE_PLUS_EARLY_ACCESS_UPSELL" then
+			return 265
+		elseif kind == "UI_COMPONENT_TYPE_TOGGLE" then
+			return 266
+		elseif kind == "UI_COMPONENT_TYPE_LIST_ROOT" then
+			return 267
+		elseif kind == "UI_COMPONENT_TYPE_LIST_ITEM" then
+			return 268
+		elseif kind == "UI_COMPONENT_TYPE_MARKDOWN_TEXT" then
+			return 269
+		elseif kind == "UI_COMPONENT_TYPE_SIGN_UP_FORM" then
+			return 270
+		elseif kind == "UI_COMPONENT_TYPE_BANNER_CONTEXT" then
+			return 271
+		elseif kind == "UI_COMPONENT_TYPE_VIEWPORT_VISIBILITY" then
+			return 272
+		elseif kind == "UI_COMPONENT_TYPE_PROGRESS" then
+			return 273
+		elseif kind == "UI_COMPONENT_TYPE_LINE_LIMITED_TEXT" then
+			return 274
+		elseif kind == "UI_COMPONENT_TYPE_CUSTOM_FORM" then
+			return 275
+		elseif kind == "UI_COMPONENT_TYPE_ACCORDION" then
+			return 276
+		elseif kind == "UI_COMPONENT_TYPE_ACCORDION_ITEM" then
+			return 277
+		elseif kind == "UI_COMPONENT_TYPE_CONFIG_DRIVEN_FORM" then
+			return 278
+		elseif kind == "UI_COMPONENT_TYPE_EXPANDABLE_LIST_ROOT" then
+			return 279
+		elseif kind == "UI_COMPONENT_TYPE_SEARCH_AUTOCOMPLETE_SUGGESTION" then
+			return 280
+		elseif kind == "UI_COMPONENT_TYPE_REACTIONS" then
+			return 281
+		elseif kind == "UI_COMPONENT_TYPE_BANNER" then
+			return 282
+		elseif kind == "UI_COMPONENT_TYPE_SHEET" then
+			return 283
+		elseif kind == "UI_COMPONENT_TYPE_EXPANDABLE_LIST_ITEM" then
+			return 284
+		elseif kind == "UI_COMPONENT_TYPE_STATUS_BADGE" then
+			return 285
+		elseif kind == "UI_COMPONENT_TYPE_MURAL_SECTION" then
+			return 286
+		elseif kind == "UI_COMPONENT_TYPE_STATUS_INDICATOR" then
+			return 287
+		elseif kind == "UI_COMPONENT_TYPE_RATING" then
+			return 288
+		elseif kind == "UI_COMPONENT_TYPE_FLOATING_BANNER" then
+			return 289
+		elseif kind == "UI_COMPONENT_TYPE_DROPDOWN_CHIP" then
+			return 290
+		elseif kind == "UI_COMPONENT_TYPE_FULL_BLEED_HERO" then
+			return 291
+		elseif kind == "UI_COMPONENT_TYPE_AVATAR_ICON" then
+			return 292
+		elseif kind == "UI_COMPONENT_TYPE_LOADING" then
+			return 293
+		elseif kind == "UI_COMPONENT_TYPE_AVATAR" then
+			return 294
+		elseif kind == "UI_COMPONENT_TYPE_CHECKBOX" then
+			return 295
+		elseif kind == "UI_COMPONENT_TYPE_FOCUS_NAV_ACTIONS" then
+			return 300
+		elseif kind == "UI_COMPONENT_TYPE_FRAGMENT" then
+			return 400
+		elseif kind == "UI_COMPONENT_TYPE_EXPERIMENTAL" then
+			return 401
+		elseif kind == "UI_COMPONENT_TYPE_VERTICAL_FEED" then
+			return 500
+		elseif kind == "UI_COMPONENT_TYPE_SNAPPING_FEED" then
+			return 501
+		elseif kind == "UI_COMPONENT_TYPE_CATALOG_VIRTUALIZED_FEED" then
+			return 600
+		elseif kind == "UI_COMPONENT_TYPE_CATALOG_ITEM_GROUP" then
+			return 601
+		elseif kind == "UI_COMPONENT_TYPE_CATALOG_ITEM_CAROUSEL" then
+			return 602
+		elseif kind == "UI_COMPONENT_TYPE_CATALOG_CATEGORY_MENU" then
+			return 603
+		elseif kind == "UI_COMPONENT_TYPE_CATALOG_HERO_UNIT" then
+			return 604
+		elseif kind == "UI_COMPONENT_TYPE_MARKETPLACE_FAVORITES_CATEGORY_MENU" then
+			return 605
+		elseif kind == "UI_COMPONENT_TYPE_CATALOG_ITEM_GRID" then
+			return 606
+		elseif kind == "UI_COMPONENT_TYPE_ITEM_MEDIA_HEADER" then
+			return 607
+		elseif kind == "UI_COMPONENT_TYPE_CATALOG_ITEM_CARD" then
+			return 608
+		elseif kind == "UI_COMPONENT_TYPE_FILTER_PILLS_CAROUSEL" then
+			return 700
+		elseif kind == "UI_COMPONENT_TYPE_PILL_TABS_CAROUSEL" then
+			return 701
+		elseif kind == "UI_COMPONENT_TYPE_USER_LIST" then
+			return 800
+		elseif kind == "UI_COMPONENT_TYPE_FRIEND_REQUEST_BUTTON" then
+			return 801
+		elseif kind == "UI_COMPONENT_TYPE_FRIEND_CAROUSEL" then
+			return 802
+		elseif kind == "UI_COMPONENT_TYPE_PYMK_CAROUSEL" then
+			return 803
+		elseif kind == "UI_COMPONENT_TYPE_FRIENDS_OWNED_CHIP" then
+			return 804
+		elseif kind == "UI_COMPONENT_TYPE_GROUP_FORUM_POST_PREVIEW" then
+			return 900
+		elseif kind == "UI_COMPONENT_TYPE_GROUP_SIDEBAR" then
+			return 901
+		elseif kind == "UI_COMPONENT_TYPE_GROUP_SECTION" then
+			return 902
+		elseif kind == "UI_COMPONENT_TYPE_GROUP_HEADER" then
+			return 903
+		elseif kind == "UI_COMPONENT_TYPE_GROUP_MEMBERS_LIST" then
+			return 904
+		elseif kind == "UI_COMPONENT_TYPE_PARENTAL_CONTROLS_BAR_CHART" then
+			return 1000
+		elseif kind == "UI_COMPONENT_TYPE_MOCK_COMPONENT" then
+			return 9999
+		end
+		return kind
+	end,
+
+	fromName = function(kind: string): string?
+		if kind == "UI_COMPONENT_TYPE_INVALID" then
+			return "UI_COMPONENT_TYPE_INVALID"
+		elseif kind == "UI_COMPONENT_TYPE_FEED" then
+			return "UI_COMPONENT_TYPE_FEED"
+		elseif kind == "UI_COMPONENT_TYPE_COLLECTION_CAROUSEL" then
+			return "UI_COMPONENT_TYPE_COLLECTION_CAROUSEL"
+		elseif kind == "UI_COMPONENT_TYPE_COLLECTION_GRID" then
+			return "UI_COMPONENT_TYPE_COLLECTION_GRID"
+		elseif kind == "UI_COMPONENT_TYPE_SINGLE_ITEM_COLLECTION" then
+			return "UI_COMPONENT_TYPE_SINGLE_ITEM_COLLECTION"
+		elseif kind == "UI_COMPONENT_TYPE_COLLECTION_CAROUSEL_PLACEHOLDER" then
+			return "UI_COMPONENT_TYPE_COLLECTION_CAROUSEL_PLACEHOLDER"
+		elseif kind == "UI_COMPONENT_TYPE_VARIABLE_ITEM_WIDTH_CAROUSEL" then
+			return "UI_COMPONENT_TYPE_VARIABLE_ITEM_WIDTH_CAROUSEL"
+		elseif kind == "UI_COMPONENT_TYPE_OPTION_SELECTOR_COLLECTION" then
+			return "UI_COMPONENT_TYPE_OPTION_SELECTOR_COLLECTION"
+		elseif kind == "UI_COMPONENT_TYPE_COLLECTION_SLOTS_LAYOUT" then
+			return "UI_COMPONENT_TYPE_COLLECTION_SLOTS_LAYOUT"
+		elseif kind == "UI_COMPONENT_TYPE_COLLECTION_GRID_PLACEHOLDER" then
+			return "UI_COMPONENT_TYPE_COLLECTION_GRID_PLACEHOLDER"
+		elseif kind == "UI_COMPONENT_TYPE_OPTION_SELECTOR_FEED" then
+			return "UI_COMPONENT_TYPE_OPTION_SELECTOR_FEED"
+		elseif kind == "UI_COMPONENT_TYPE_OPTION_SELECTOR_ROW" then
+			return "UI_COMPONENT_TYPE_OPTION_SELECTOR_ROW"
+		elseif kind == "UI_COMPONENT_TYPE_TILE" then
+			return "UI_COMPONENT_TYPE_TILE"
+		elseif kind == "UI_COMPONENT_TYPE_GAME_TILE" then
+			return "UI_COMPONENT_TYPE_GAME_TILE"
+		elseif kind == "UI_COMPONENT_TYPE_SEE_ALL_TILE" then
+			return "UI_COMPONENT_TYPE_SEE_ALL_TILE"
+		elseif kind == "UI_COMPONENT_TYPE_BADGE_TILE" then
+			return "UI_COMPONENT_TYPE_BADGE_TILE"
+		elseif kind == "UI_COMPONENT_TYPE_SONG_TILE" then
+			return "UI_COMPONENT_TYPE_SONG_TILE"
+		elseif kind == "UI_COMPONENT_TYPE_EVENT_TILE" then
+			return "UI_COMPONENT_TYPE_EVENT_TILE"
+		elseif kind == "UI_COMPONENT_TYPE_PLACEHOLDER_TILE" then
+			return "UI_COMPONENT_TYPE_PLACEHOLDER_TILE"
+		elseif kind == "UI_COMPONENT_TYPE_SPONSORED_TWO_BY_ONE_TILE" then
+			return "UI_COMPONENT_TYPE_SPONSORED_TWO_BY_ONE_TILE"
+		elseif kind == "UI_COMPONENT_TYPE_SPONSORED_ONE_BY_TWO_TILE" then
+			return "UI_COMPONENT_TYPE_SPONSORED_ONE_BY_TWO_TILE"
+		elseif kind == "UI_COMPONENT_TYPE_USER_SEARCH_TILE" then
+			return "UI_COMPONENT_TYPE_USER_SEARCH_TILE"
+		elseif kind == "UI_COMPONENT_TYPE_INTERACTABLE_TILE_WRAPPER" then
+			return "UI_COMPONENT_TYPE_INTERACTABLE_TILE_WRAPPER"
+		elseif kind == "UI_COMPONENT_TYPE_BUTTON" then
+			return "UI_COMPONENT_TYPE_BUTTON"
+		elseif kind == "UI_COMPONENT_TYPE_IMAGE" then
+			return "UI_COMPONENT_TYPE_IMAGE"
+		elseif kind == "UI_COMPONENT_TYPE_TEXT" then
+			return "UI_COMPONENT_TYPE_TEXT"
+		elseif kind == "UI_COMPONENT_TYPE_VIEW" then
+			return "UI_COMPONENT_TYPE_VIEW"
+		elseif kind == "UI_COMPONENT_TYPE_DIVIDER" then
+			return "UI_COMPONENT_TYPE_DIVIDER"
+		elseif kind == "UI_COMPONENT_TYPE_DIALOG" then
+			return "UI_COMPONENT_TYPE_DIALOG"
+		elseif kind == "UI_COMPONENT_TYPE_TEXT_ICON_ROW" then
+			return "UI_COMPONENT_TYPE_TEXT_ICON_ROW"
+		elseif kind == "UI_COMPONENT_TYPE_TEXT_PILL" then
+			return "UI_COMPONENT_TYPE_TEXT_PILL"
+		elseif kind == "UI_COMPONENT_TYPE_SECTION_HEADER" then
+			return "UI_COMPONENT_TYPE_SECTION_HEADER"
+		elseif kind == "UI_COMPONENT_TYPE_SLOT_OVERLAY" then
+			return "UI_COMPONENT_TYPE_SLOT_OVERLAY"
+		elseif kind == "UI_COMPONENT_TYPE_TILE_FOOTER" then
+			return "UI_COMPONENT_TYPE_TILE_FOOTER"
+		elseif kind == "UI_COMPONENT_TYPE_ATTRIBUTION_ROW" then
+			return "UI_COMPONENT_TYPE_ATTRIBUTION_ROW"
+		elseif kind == "UI_COMPONENT_TYPE_GAME_TILE_ACTIVE_FRIENDS_FOOTER" then
+			return "UI_COMPONENT_TYPE_GAME_TILE_ACTIVE_FRIENDS_FOOTER"
+		elseif kind == "UI_COMPONENT_TYPE_HERO_UNIT" then
+			return "UI_COMPONENT_TYPE_HERO_UNIT"
+		elseif kind == "UI_COMPONENT_TYPE_HOLD_TO_PLAY" then
+			return "UI_COMPONENT_TYPE_HOLD_TO_PLAY"
+		elseif kind == "UI_COMPONENT_TYPE_PLAY_BUTTON" then
+			return "UI_COMPONENT_TYPE_PLAY_BUTTON"
+		elseif kind == "UI_COMPONENT_TYPE_COUNTDOWN_TEXT_ICON_ROW" then
+			return "UI_COMPONENT_TYPE_COUNTDOWN_TEXT_ICON_ROW"
+		elseif kind == "UI_COMPONENT_TYPE_INFO_TABLE" then
+			return "UI_COMPONENT_TYPE_INFO_TABLE"
+		elseif kind == "UI_COMPONENT_TYPE_INFO_TABLE_CELL" then
+			return "UI_COMPONENT_TYPE_INFO_TABLE_CELL"
+		elseif kind == "UI_COMPONENT_TYPE_CHIP" then
+			return "UI_COMPONENT_TYPE_CHIP"
+		elseif kind == "UI_COMPONENT_TYPE_DUAL_ACTION_CHIP" then
+			return "UI_COMPONENT_TYPE_DUAL_ACTION_CHIP"
+		elseif kind == "UI_COMPONENT_TYPE_EXPANDABLE_TEXT" then
+			return "UI_COMPONENT_TYPE_EXPANDABLE_TEXT"
+		elseif kind == "UI_COMPONENT_TYPE_ASSOCIATED_ITEMS_ROW" then
+			return "UI_COMPONENT_TYPE_ASSOCIATED_ITEMS_ROW"
+		elseif kind == "UI_COMPONENT_TYPE_OVERFLOW_MENU" then
+			return "UI_COMPONENT_TYPE_OVERFLOW_MENU"
+		elseif kind == "UI_COMPONENT_TYPE_DETAILS_PAGE_IMAGE_HEADER" then
+			return "UI_COMPONENT_TYPE_DETAILS_PAGE_IMAGE_HEADER"
+		elseif kind == "UI_COMPONENT_TYPE_CARD" then
+			return "UI_COMPONENT_TYPE_CARD"
+		elseif kind == "UI_COMPONENT_TYPE_TABS" then
+			return "UI_COMPONENT_TYPE_TABS"
+		elseif kind == "UI_COMPONENT_TYPE_ACTION_BAR" then
+			return "UI_COMPONENT_TYPE_ACTION_BAR"
+		elseif kind == "UI_COMPONENT_TYPE_ICON" then
+			return "UI_COMPONENT_TYPE_ICON"
+		elseif kind == "UI_COMPONENT_TYPE_CIRCLE_ICON" then
+			return "UI_COMPONENT_TYPE_CIRCLE_ICON"
+		elseif kind == "UI_COMPONENT_TYPE_CONTENT_RATING_LABEL" then
+			return "UI_COMPONENT_TYPE_CONTENT_RATING_LABEL"
+		elseif kind == "UI_COMPONENT_TYPE_PLAY_BUTTON_CONTEXTUAL_MESSAGE" then
+			return "UI_COMPONENT_TYPE_PLAY_BUTTON_CONTEXTUAL_MESSAGE"
+		elseif kind == "UI_COMPONENT_TYPE_MEDIA_GALLERY" then
+			return "UI_COMPONENT_TYPE_MEDIA_GALLERY"
+		elseif kind == "UI_COMPONENT_TYPE_CONTENT_ROW" then
+			return "UI_COMPONENT_TYPE_CONTENT_ROW"
+		elseif kind == "UI_COMPONENT_TYPE_LINK_TEXT" then
+			return "UI_COMPONENT_TYPE_LINK_TEXT"
+		elseif kind == "UI_COMPONENT_TYPE_COACHMARK" then
+			return "UI_COMPONENT_TYPE_COACHMARK"
+		elseif kind == "UI_COMPONENT_TYPE_BADGE" then
+			return "UI_COMPONENT_TYPE_BADGE"
+		elseif kind == "UI_COMPONENT_TYPE_SUBSCRIPTION_CELL" then
+			return "UI_COMPONENT_TYPE_SUBSCRIPTION_CELL"
+		elseif kind == "UI_COMPONENT_TYPE_SHEET_FULL_BLEED" then
+			return "UI_COMPONENT_TYPE_SHEET_FULL_BLEED"
+		elseif kind == "UI_COMPONENT_TYPE_SYSTEM_BANNER" then
+			return "UI_COMPONENT_TYPE_SYSTEM_BANNER"
+		elseif kind == "UI_COMPONENT_TYPE_PLAY_WITH_REWARD" then
+			return "UI_COMPONENT_TYPE_PLAY_WITH_REWARD"
+		elseif kind == "UI_COMPONENT_TYPE_ICON_BUTTON" then
+			return "UI_COMPONENT_TYPE_ICON_BUTTON"
+		elseif kind == "UI_COMPONENT_TYPE_AGE_CHECK_UPSELL_ROW" then
+			return "UI_COMPONENT_TYPE_AGE_CHECK_UPSELL_ROW"
+		elseif kind == "UI_COMPONENT_TYPE_PAGE_HEADER" then
+			return "UI_COMPONENT_TYPE_PAGE_HEADER"
+		elseif kind == "UI_COMPONENT_TYPE_AVATAR_GROUP" then
+			return "UI_COMPONENT_TYPE_AVATAR_GROUP"
+		elseif kind == "UI_COMPONENT_TYPE_TOOLTIP" then
+			return "UI_COMPONENT_TYPE_TOOLTIP"
+		elseif kind == "UI_COMPONENT_TYPE_AI_OVERVIEW" then
+			return "UI_COMPONENT_TYPE_AI_OVERVIEW"
+		elseif kind == "UI_COMPONENT_TYPE_SKELETON" then
+			return "UI_COMPONENT_TYPE_SKELETON"
+		elseif kind == "UI_COMPONENT_TYPE_PLACEHOLDER" then
+			return "UI_COMPONENT_TYPE_PLACEHOLDER"
+		elseif kind == "UI_COMPONENT_TYPE_PLACEHOLDER_WRAPPER" then
+			return "UI_COMPONENT_TYPE_PLACEHOLDER_WRAPPER"
+		elseif kind == "UI_COMPONENT_TYPE_REVEAL_TEXT" then
+			return "UI_COMPONENT_TYPE_REVEAL_TEXT"
+		elseif kind == "UI_COMPONENT_TYPE_SHIMMER_TEXT" then
+			return "UI_COMPONENT_TYPE_SHIMMER_TEXT"
+		elseif kind == "UI_COMPONENT_TYPE_APP_DOWNLOAD_BUTTON" then
+			return "UI_COMPONENT_TYPE_APP_DOWNLOAD_BUTTON"
+		elseif kind == "UI_COMPONENT_TYPE_LOGO" then
+			return "UI_COMPONENT_TYPE_LOGO"
+		elseif kind == "UI_COMPONENT_TYPE_FEEDBACK_BANNER" then
+			return "UI_COMPONENT_TYPE_FEEDBACK_BANNER"
+		elseif kind == "UI_COMPONENT_TYPE_GAME_SORT_DROP_DOWN" then
+			return "UI_COMPONENT_TYPE_GAME_SORT_DROP_DOWN"
+		elseif kind == "UI_COMPONENT_TYPE_LAYERED_CONTAINER" then
+			return "UI_COMPONENT_TYPE_LAYERED_CONTAINER"
+		elseif kind == "UI_COMPONENT_TYPE_BACKGROUND_BLUR" then
+			return "UI_COMPONENT_TYPE_BACKGROUND_BLUR"
+		elseif kind == "UI_COMPONENT_TYPE_VIRTUAL_GAME_ITEM_TEXT" then
+			return "UI_COMPONENT_TYPE_VIRTUAL_GAME_ITEM_TEXT"
+		elseif kind == "UI_COMPONENT_TYPE_VIDEO_PLAYER" then
+			return "UI_COMPONENT_TYPE_VIDEO_PLAYER"
+		elseif kind == "UI_COMPONENT_TYPE_VERTICAL_LIST_WITH_IMPRESSIONS" then
+			return "UI_COMPONENT_TYPE_VERTICAL_LIST_WITH_IMPRESSIONS"
+		elseif kind == "UI_COMPONENT_TYPE_REVEAL_ROWS_BUTTON_WITH_DIVIDER" then
+			return "UI_COMPONENT_TYPE_REVEAL_ROWS_BUTTON_WITH_DIVIDER"
+		elseif kind == "UI_COMPONENT_TYPE_HERO_UNIT_BOTTOM_ROW" then
+			return "UI_COMPONENT_TYPE_HERO_UNIT_BOTTOM_ROW"
+		elseif kind == "UI_COMPONENT_TYPE_HOME_USER_INFO_WIDGET" then
+			return "UI_COMPONENT_TYPE_HOME_USER_INFO_WIDGET"
+		elseif kind == "UI_COMPONENT_TYPE_GAME_TILE_HIDDEN_STATE" then
+			return "UI_COMPONENT_TYPE_GAME_TILE_HIDDEN_STATE"
+		elseif kind == "UI_COMPONENT_TYPE_PLUS_EARLY_ACCESS_UPSELL" then
+			return "UI_COMPONENT_TYPE_PLUS_EARLY_ACCESS_UPSELL"
+		elseif kind == "UI_COMPONENT_TYPE_TOGGLE" then
+			return "UI_COMPONENT_TYPE_TOGGLE"
+		elseif kind == "UI_COMPONENT_TYPE_LIST_ROOT" then
+			return "UI_COMPONENT_TYPE_LIST_ROOT"
+		elseif kind == "UI_COMPONENT_TYPE_LIST_ITEM" then
+			return "UI_COMPONENT_TYPE_LIST_ITEM"
+		elseif kind == "UI_COMPONENT_TYPE_MARKDOWN_TEXT" then
+			return "UI_COMPONENT_TYPE_MARKDOWN_TEXT"
+		elseif kind == "UI_COMPONENT_TYPE_SIGN_UP_FORM" then
+			return "UI_COMPONENT_TYPE_SIGN_UP_FORM"
+		elseif kind == "UI_COMPONENT_TYPE_BANNER_CONTEXT" then
+			return "UI_COMPONENT_TYPE_BANNER_CONTEXT"
+		elseif kind == "UI_COMPONENT_TYPE_VIEWPORT_VISIBILITY" then
+			return "UI_COMPONENT_TYPE_VIEWPORT_VISIBILITY"
+		elseif kind == "UI_COMPONENT_TYPE_PROGRESS" then
+			return "UI_COMPONENT_TYPE_PROGRESS"
+		elseif kind == "UI_COMPONENT_TYPE_LINE_LIMITED_TEXT" then
+			return "UI_COMPONENT_TYPE_LINE_LIMITED_TEXT"
+		elseif kind == "UI_COMPONENT_TYPE_CUSTOM_FORM" then
+			return "UI_COMPONENT_TYPE_CUSTOM_FORM"
+		elseif kind == "UI_COMPONENT_TYPE_ACCORDION" then
+			return "UI_COMPONENT_TYPE_ACCORDION"
+		elseif kind == "UI_COMPONENT_TYPE_ACCORDION_ITEM" then
+			return "UI_COMPONENT_TYPE_ACCORDION_ITEM"
+		elseif kind == "UI_COMPONENT_TYPE_CONFIG_DRIVEN_FORM" then
+			return "UI_COMPONENT_TYPE_CONFIG_DRIVEN_FORM"
+		elseif kind == "UI_COMPONENT_TYPE_EXPANDABLE_LIST_ROOT" then
+			return "UI_COMPONENT_TYPE_EXPANDABLE_LIST_ROOT"
+		elseif kind == "UI_COMPONENT_TYPE_SEARCH_AUTOCOMPLETE_SUGGESTION" then
+			return "UI_COMPONENT_TYPE_SEARCH_AUTOCOMPLETE_SUGGESTION"
+		elseif kind == "UI_COMPONENT_TYPE_REACTIONS" then
+			return "UI_COMPONENT_TYPE_REACTIONS"
+		elseif kind == "UI_COMPONENT_TYPE_BANNER" then
+			return "UI_COMPONENT_TYPE_BANNER"
+		elseif kind == "UI_COMPONENT_TYPE_SHEET" then
+			return "UI_COMPONENT_TYPE_SHEET"
+		elseif kind == "UI_COMPONENT_TYPE_EXPANDABLE_LIST_ITEM" then
+			return "UI_COMPONENT_TYPE_EXPANDABLE_LIST_ITEM"
+		elseif kind == "UI_COMPONENT_TYPE_STATUS_BADGE" then
+			return "UI_COMPONENT_TYPE_STATUS_BADGE"
+		elseif kind == "UI_COMPONENT_TYPE_MURAL_SECTION" then
+			return "UI_COMPONENT_TYPE_MURAL_SECTION"
+		elseif kind == "UI_COMPONENT_TYPE_STATUS_INDICATOR" then
+			return "UI_COMPONENT_TYPE_STATUS_INDICATOR"
+		elseif kind == "UI_COMPONENT_TYPE_RATING" then
+			return "UI_COMPONENT_TYPE_RATING"
+		elseif kind == "UI_COMPONENT_TYPE_FLOATING_BANNER" then
+			return "UI_COMPONENT_TYPE_FLOATING_BANNER"
+		elseif kind == "UI_COMPONENT_TYPE_DROPDOWN_CHIP" then
+			return "UI_COMPONENT_TYPE_DROPDOWN_CHIP"
+		elseif kind == "UI_COMPONENT_TYPE_FULL_BLEED_HERO" then
+			return "UI_COMPONENT_TYPE_FULL_BLEED_HERO"
+		elseif kind == "UI_COMPONENT_TYPE_AVATAR_ICON" then
+			return "UI_COMPONENT_TYPE_AVATAR_ICON"
+		elseif kind == "UI_COMPONENT_TYPE_LOADING" then
+			return "UI_COMPONENT_TYPE_LOADING"
+		elseif kind == "UI_COMPONENT_TYPE_AVATAR" then
+			return "UI_COMPONENT_TYPE_AVATAR"
+		elseif kind == "UI_COMPONENT_TYPE_CHECKBOX" then
+			return "UI_COMPONENT_TYPE_CHECKBOX"
+		elseif kind == "UI_COMPONENT_TYPE_FOCUS_NAV_ACTIONS" then
+			return "UI_COMPONENT_TYPE_FOCUS_NAV_ACTIONS"
+		elseif kind == "UI_COMPONENT_TYPE_FRAGMENT" then
+			return "UI_COMPONENT_TYPE_FRAGMENT"
+		elseif kind == "UI_COMPONENT_TYPE_EXPERIMENTAL" then
+			return "UI_COMPONENT_TYPE_EXPERIMENTAL"
+		elseif kind == "UI_COMPONENT_TYPE_VERTICAL_FEED" then
+			return "UI_COMPONENT_TYPE_VERTICAL_FEED"
+		elseif kind == "UI_COMPONENT_TYPE_SNAPPING_FEED" then
+			return "UI_COMPONENT_TYPE_SNAPPING_FEED"
+		elseif kind == "UI_COMPONENT_TYPE_CATALOG_VIRTUALIZED_FEED" then
+			return "UI_COMPONENT_TYPE_CATALOG_VIRTUALIZED_FEED"
+		elseif kind == "UI_COMPONENT_TYPE_CATALOG_ITEM_GROUP" then
+			return "UI_COMPONENT_TYPE_CATALOG_ITEM_GROUP"
+		elseif kind == "UI_COMPONENT_TYPE_CATALOG_ITEM_CAROUSEL" then
+			return "UI_COMPONENT_TYPE_CATALOG_ITEM_CAROUSEL"
+		elseif kind == "UI_COMPONENT_TYPE_CATALOG_CATEGORY_MENU" then
+			return "UI_COMPONENT_TYPE_CATALOG_CATEGORY_MENU"
+		elseif kind == "UI_COMPONENT_TYPE_CATALOG_HERO_UNIT" then
+			return "UI_COMPONENT_TYPE_CATALOG_HERO_UNIT"
+		elseif kind == "UI_COMPONENT_TYPE_MARKETPLACE_FAVORITES_CATEGORY_MENU" then
+			return "UI_COMPONENT_TYPE_MARKETPLACE_FAVORITES_CATEGORY_MENU"
+		elseif kind == "UI_COMPONENT_TYPE_CATALOG_ITEM_GRID" then
+			return "UI_COMPONENT_TYPE_CATALOG_ITEM_GRID"
+		elseif kind == "UI_COMPONENT_TYPE_ITEM_MEDIA_HEADER" then
+			return "UI_COMPONENT_TYPE_ITEM_MEDIA_HEADER"
+		elseif kind == "UI_COMPONENT_TYPE_CATALOG_ITEM_CARD" then
+			return "UI_COMPONENT_TYPE_CATALOG_ITEM_CARD"
+		elseif kind == "UI_COMPONENT_TYPE_FILTER_PILLS_CAROUSEL" then
+			return "UI_COMPONENT_TYPE_FILTER_PILLS_CAROUSEL"
+		elseif kind == "UI_COMPONENT_TYPE_PILL_TABS_CAROUSEL" then
+			return "UI_COMPONENT_TYPE_PILL_TABS_CAROUSEL"
+		elseif kind == "UI_COMPONENT_TYPE_USER_LIST" then
+			return "UI_COMPONENT_TYPE_USER_LIST"
+		elseif kind == "UI_COMPONENT_TYPE_FRIEND_REQUEST_BUTTON" then
+			return "UI_COMPONENT_TYPE_FRIEND_REQUEST_BUTTON"
+		elseif kind == "UI_COMPONENT_TYPE_FRIEND_CAROUSEL" then
+			return "UI_COMPONENT_TYPE_FRIEND_CAROUSEL"
+		elseif kind == "UI_COMPONENT_TYPE_PYMK_CAROUSEL" then
+			return "UI_COMPONENT_TYPE_PYMK_CAROUSEL"
+		elseif kind == "UI_COMPONENT_TYPE_FRIENDS_OWNED_CHIP" then
+			return "UI_COMPONENT_TYPE_FRIENDS_OWNED_CHIP"
+		elseif kind == "UI_COMPONENT_TYPE_GROUP_FORUM_POST_PREVIEW" then
+			return "UI_COMPONENT_TYPE_GROUP_FORUM_POST_PREVIEW"
+		elseif kind == "UI_COMPONENT_TYPE_GROUP_SIDEBAR" then
+			return "UI_COMPONENT_TYPE_GROUP_SIDEBAR"
+		elseif kind == "UI_COMPONENT_TYPE_GROUP_SECTION" then
+			return "UI_COMPONENT_TYPE_GROUP_SECTION"
+		elseif kind == "UI_COMPONENT_TYPE_GROUP_HEADER" then
+			return "UI_COMPONENT_TYPE_GROUP_HEADER"
+		elseif kind == "UI_COMPONENT_TYPE_GROUP_MEMBERS_LIST" then
+			return "UI_COMPONENT_TYPE_GROUP_MEMBERS_LIST"
+		elseif kind == "UI_COMPONENT_TYPE_PARENTAL_CONTROLS_BAR_CHART" then
+			return "UI_COMPONENT_TYPE_PARENTAL_CONTROLS_BAR_CHART"
+		elseif kind == "UI_COMPONENT_TYPE_MOCK_COMPONENT" then
+			return "UI_COMPONENT_TYPE_MOCK_COMPONENT"
+		end
+		return nil
+	end,
+}
+
+return { UiComponentType = v.UiComponentType }

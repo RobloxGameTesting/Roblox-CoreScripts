@@ -1,0 +1,7 @@
+local UserSearch = script:FindFirstAncestor("UserSearch")
+local parent = UserSearch.Parent
+
+local challengeRequestWrapper = require(parent.GenericChallenges).Middleware.ChallengeRequestWrapper
+local httpRequest = require(parent.DataHydration).Friends.httpRequest
+
+return challengeRequestWrapper(httpRequest)

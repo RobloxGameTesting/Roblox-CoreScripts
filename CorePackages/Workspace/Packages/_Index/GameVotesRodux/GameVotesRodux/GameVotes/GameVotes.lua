@@ -1,0 +1,20 @@
+local GameVotesRodux = script:FindFirstAncestor("GameVotesRodux")
+local parent = GameVotesRodux.Parent
+local Immutable = require(parent.AppCommonLib).Immutable
+local SetGameVotes = require(GameVotesRodux.GameVotes.SetGameVotes)
+
+return function(options, data)
+	options = options or {}
+	assert(options, "")
+
+	if data.type == SetGameVotes.name then
+		local votes = {
+			upVotes = data.upVotes,
+			downVotes = data.downVotes,
+		}
+
+		options = Immutable.Set(options, data.universeId, votes)
+	end
+
+	return options
+end

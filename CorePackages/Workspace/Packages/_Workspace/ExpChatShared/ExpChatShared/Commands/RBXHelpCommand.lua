@@ -1,0 +1,39 @@
+local types = require(script.Parent.types)
+
+local expChatLocalUserCountEnabled = game:GetEngineFeature("ExpChatLocalUserCountEnabled")
+local defineFastFlag = game:DefineFastFlag("ExpChatEnableVirtualLocalOnlineCommand", false)
+
+return {
+	name = script.Name,
+	alias = { "/help", "/?" },
+	clientRun = function()
+		if expChatLocalUserCountEnabled and defineFastFlag then
+			return {
+				key = {
+					"CoreScripts.TextChat.Help.FirstLine",
+					"CoreScripts.TextChat.Clear.Help.Description",
+					"InGame.UnknownNamespace.GameChat_ChatCommandsTeller_MuteCommand",
+					"CoreScripts.TextChat.Online.Help.Description3",
+					"InGame.UnknownNamespace.GameChat_ChatCommandsTeller_TeamCommand",
+					"InGame.UnknownNamespace.GameChat_ChatCommandsTeller_UnMuteCommand",
+					"InGame.UnknownNamespace.GameChat_ChatCommandsTeller_WhisperCommand",
+				},
+				metadata = "Roblox.Help.Info",
+				args = nil,
+			}
+		end
+
+		return {
+			key = {
+				"CoreScripts.TextChat.Help.FirstLine",
+				"InGame.UnknownNamespace.GameChat_ChatCommandsTeller_WhisperCommand",
+				"InGame.UnknownNamespace.GameChat_ChatCommandsTeller_TeamCommand",
+				"InGame.UnknownNamespace.GameChat_ChatCommandsTeller_MuteCommand",
+				"InGame.UnknownNamespace.GameChat_ChatCommandsTeller_UnMuteCommand",
+				"CoreScripts.TextChat.Clear.Help.Description",
+			},
+			metadata = "Roblox.Help.Info",
+			args = nil,
+		}
+	end,
+}

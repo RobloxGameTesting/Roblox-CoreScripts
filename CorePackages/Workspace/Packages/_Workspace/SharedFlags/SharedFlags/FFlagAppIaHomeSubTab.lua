@@ -1,0 +1,4 @@
+local FFlagEnableSubTabOverride = require(script.Parent.FFlagEnableSubTabOverride)
+local FFlagLuaAppIaHomeSubTab = require(script.Parent.FFlagLuaAppIaHomeSubTab)
+
+return FFlagLuaAppIaHomeSubTab or FFlagEnableSubTabOverride

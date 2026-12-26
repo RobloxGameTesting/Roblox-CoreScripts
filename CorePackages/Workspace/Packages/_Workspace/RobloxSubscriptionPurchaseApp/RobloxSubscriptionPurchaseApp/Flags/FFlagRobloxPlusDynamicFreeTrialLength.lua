@@ -1,0 +1,5 @@
+local FFlagRobloxSubscriptionProductsDirectFetch = require(script.Parent.FFlagRobloxSubscriptionProductsDirectFetch)
+local enableSubscriptionFreeTrialOfferDetails = game:GetEngineFeature("EnableSubscriptionFreeTrialOfferDetails")
+
+return game:DefineFastFlag("RobloxPlusDynamicFreeTrialLength", false)
+	and (enableSubscriptionFreeTrialOfferDetails or FFlagRobloxSubscriptionProductsDirectFetch)

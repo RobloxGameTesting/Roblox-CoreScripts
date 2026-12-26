@@ -1,0 +1,2 @@
+local Workspace = script.Parent.Parent.Parent.Parent._Workspace
+return require(Workspace.InExperienceTopBar.InExperienceTopBar.Components.ExperienceAgeRatingBadge.ExperienceAgeRatingBadgeContainer)

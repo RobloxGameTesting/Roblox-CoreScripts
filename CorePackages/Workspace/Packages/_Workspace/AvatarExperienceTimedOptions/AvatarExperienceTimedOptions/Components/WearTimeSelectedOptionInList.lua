@@ -1,0 +1,14 @@
+local AvatarExperienceTimedOptions = script:FindFirstAncestor("AvatarExperienceTimedOptions")
+local parent = AvatarExperienceTimedOptions.Parent
+
+local useWearTimeSelectedOptionViewModel = require(script.Parent.useWearTimeSelectedOptionViewModel)
+local WearTimeSelectedOptionInListView = require(script.Parent.WearTimeSelectedOptionInListView)
+
+local AvatarExperienceCommon = require(parent.AvatarExperienceCommon)
+
+local function WearTimeSelectedOptionContainer(p)
+	local wearTimeSelectedOptionViewModel = useWearTimeSelectedOptionViewModel(p)
+	return WearTimeSelectedOptionInListView(wearTimeSelectedOptionViewModel)
+end
+
+return WearTimeSelectedOptionContainer

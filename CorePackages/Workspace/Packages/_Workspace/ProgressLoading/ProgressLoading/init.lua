@@ -1,0 +1,52 @@
+local parent = script.Parent
+local createLazyComponent = require(parent.RoactUtils).Components.createLazyComponent
+local Types = require(script.TiltLoadingScreen.Types)
+
+return {
+	Components = {
+		Footer = createLazyComponent(function()
+			return require(script.Components.Footer)
+		end),
+		TiltKeyart = createLazyComponent(function()
+			return require(script.TiltLoadingScreen.Components.TiltKeyart)
+		end),
+		TiltLockup = createLazyComponent(function()
+			return require(script.TiltLoadingScreen.Components.TiltLockup)
+		end),
+	},
+	ProgressLoadingAssetsScreenGui = createLazyComponent(function()
+		return require(script.ProgressLoadingAssetsScreenGui)
+	end),
+	PreGameLoadingScreen = createLazyComponent(function()
+		return require(script.PreGameLoadingScreen)
+	end),
+	GetDeferredAssetStore = require(script.Stores.GetDeferredAssetStore),
+	PregameOverride = require(script.Stores.PregameOverride),
+	PregameSwitchBlockers = require(script.Stores.PregameSwitchBlockers),
+	TiltLoadingScreen = createLazyComponent(function()
+		return require(script.TiltLoadingScreen)
+	end),
+	useLoadingScreenAnimation = require(script.TiltLoadingScreen.Hooks.useLoadingScreenAnimation),
+	isTiltLoadingScreenEnabled = require(script.TiltLoadingScreen.isTiltLoadingScreenEnabled),
+
+	LoadingScreenView = createLazyComponent(function()
+		return require(script.LoadingScreenView)
+	end),
+
+	AutoTranslateBadge = createLazyComponent(function()
+		return require(script.Components.AutoTranslateBadge)
+	end),
+	PolicyContainer = createLazyComponent(function()
+		return require(script.Components.PolicyContainer)
+	end),
+	ServerStatus = createLazyComponent(function()
+		return require(script.Components.ServerStatus)
+	end),
+	ServerStatusWithCountdown = createLazyComponent(function()
+		return require(script.Components.ServerStatusWithCountdown)
+	end),
+	PlaceLauncherState = require(script.Enums.PlaceLauncherState),
+	createNetworking = require(script.createNetworking),
+
+	["jest.config"] = script["jest.config"],
+}

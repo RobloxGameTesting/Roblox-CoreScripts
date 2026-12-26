@@ -1,0 +1,13 @@
+local TrustedFriendCandidates = script:FindFirstAncestor("TrustedFriendCandidates")
+local parent = TrustedFriendCandidates.Parent
+local React = require(parent.React)
+
+local TrustedFriendCandidatesSectionView = require(script.Parent.TrustedFriendCandidatesSectionView)
+local useTrustedFriendCandidatesSectionViewModel = require(script.Parent.useTrustedFriendCandidatesSectionViewModel)
+
+local function TrustedFriendCandidatesSectionContainer(p)
+	local trustedFriendCandidatesSectionViewModel = useTrustedFriendCandidatesSectionViewModel(p)
+	return React.createElement(TrustedFriendCandidatesSectionView, trustedFriendCandidatesSectionViewModel)
+end
+
+return TrustedFriendCandidatesSectionContainer

@@ -1,0 +1,27 @@
+local AvatarSwitcher = script:FindFirstAncestor("AvatarSwitcher")
+local parent = AvatarSwitcher.Parent
+
+local React = require(parent.React)
+local Foundation = require(parent.Foundation)
+
+local function SingleItemLayout(props)
+	return (React.createElement(
+		Foundation.View,
+		{ tag = "size-full-full col" },
+		{
+			Header = React.createElement(
+				Foundation.View,
+				{ tag = "auto-y size-full-0 shrink-0 padding-bottom-small", LayoutOrder = 1 },
+				{ HeaderSlot = props.headerSlot }
+			),
+
+			Content = React.createElement(
+				Foundation.View,
+				{ tag = "size-full-0 fill", LayoutOrder = 2 },
+				{ ContentSlot = props.contentSlot }
+			),
+		}
+	))
+end
+
+return SingleItemLayout

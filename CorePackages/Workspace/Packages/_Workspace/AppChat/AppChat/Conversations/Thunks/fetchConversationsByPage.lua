@@ -1,0 +1,66 @@
+local AppChat = script:FindFirstAncestor("AppChat")
+local parent = AppChat.Parent
+local AppChatNetworking = require(parent.AppChatNetworking)
+local result = require(AppChat.Logger):new(script.Name)
+
+local processConversations = require(script.Parent.processConversations)
+local FFlagAppChatPerfTracking = require(AppChat.Flags.FFlagAppChatPerfTracking)
+local FFlagAppChatMessageTTIMilestones = require(AppChat.Flags.FFlagAppChatMessageTTIMilestones)
+local AppChatPerfTracker = require(AppChat.Telemetry.AppChatPerfTracker)
+local ReceivedPageConversations = require(AppChat.Conversations.Actions.ReceivedPageConversations)
+local RequestPageConversations = require(AppChat.Conversations.Actions.RequestPageConversations)
+
+return function(value: string?)
+	result:info("Fetching conversations by page with cursor {}", value or "nil")
+	return function(object)
+		if FFlagAppChatPerfTracking and FFlagAppChatMessageTTIMilestones and value == nil then
+			AppChatPerfTracker.trackMilestone(
+				AppChatPerfTracker.Events.ChatLandingTTI,
+				AppChatPerfTracker.Milestone.PrimaryDataStarted.Name
+			)
+			AppChatPerfTracker.trackSubphase(
+				AppChatPerfTracker.Events.ChatLandingTTI,
+				AppChatPerfTracker.Milestone.PrimaryDataStarted.Name,
+				AppChatPerfTracker.Milestone.PrimaryDataStarted.Subphase.NetworkFetch
+			)
+			AppChatPerfTracker.trackRequest(
+				AppChatPerfTracker.Events.ChatLandingTTI,
+				AppChatPerfTracker.Milestone.PrimaryDataStarted.Name,
+				"GetUserConversations"
+			)
+		end
+
+		object:dispatch(RequestPageConversations())
+
+		return object:dispatch(AppChatNetworking.rodux.GetUserConversations.API(value))
+			:tap(function(p)
+				object:dispatch(processConversations(p.responseBody.conversations))
+				object:dispatch(ReceivedPageConversations())
+
+				if FFlagAppChatPerfTracking and FFlagAppChatMessageTTIMilestones and value == nil then
+					AppChatPerfTracker.trackMilestone(
+						AppChatPerfTracker.Events.ChatLandingTTI,
+						AppChatPerfTracker.Milestone.PrimaryDataReady.Name
+					)
+					AppChatPerfTracker.trackSubphase(
+						AppChatPerfTracker.Events.ChatLandingTTI,
+						AppChatPerfTracker.Milestone.PrimaryDataReady.Name,
+						AppChatPerfTracker.Milestone.PrimaryDataReady.Subphase.ResponseReceived
+					)
+				end
+			end)
+			:andThen(function(p)
+				local responseBody = p.responseBody
+				if responseBody and responseBody.next_cursor and responseBody.next_cursor ~= "" then
+					result:debug("Next cursor found: {}", responseBody.next_cursor)
+					return value, responseBody.next_cursor
+				end
+				result:debug("No next cursor found")
+				return value, ""
+			end)
+			:catch(function(err)
+				object:dispatch(ReceivedPageConversations())
+				result:warning("Error in GetUserConversations request. Error: {}", tostring(err))
+			end)
+	end
+end

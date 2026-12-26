@@ -1,0 +1,17 @@
+local PurchasePrompt = script:FindFirstAncestor("PurchasePrompt")
+local parent = PurchasePrompt.Parent
+
+local PurchasePromptDeps = require(parent.PurchasePromptDeps)
+local Rodux = PurchasePromptDeps.Rodux
+
+local types = require(PurchasePrompt.types)
+
+local SetPostPurchaseActions = require(PurchasePrompt.Actions.SetPostPurchaseActions)
+
+local reducer = Rodux.createReducer({}, {
+	[SetPostPurchaseActions.name] = function(_, p)
+		return p.postPurchaseActions
+	end,
+})
+
+return reducer

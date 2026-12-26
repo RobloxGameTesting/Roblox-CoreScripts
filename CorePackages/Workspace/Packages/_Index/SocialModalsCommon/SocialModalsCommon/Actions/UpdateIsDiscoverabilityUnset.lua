@@ -1,0 +1,12 @@
+local SocialModalsCommon = script:FindFirstAncestor("SocialModalsCommon")
+local parent = SocialModalsCommon.Parent
+local Rodux = require(parent.Rodux)
+
+return Rodux.makeActionCreator(script.Name, function(p)
+	assert(
+		type(p) == "table",
+		string.format("UpdateIsDiscoverabilityUnset action expects params to be a table, was %s", type(p))
+	)
+
+	return p
+end)

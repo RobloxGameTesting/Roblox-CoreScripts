@@ -1,0 +1,11 @@
+local viewerRelationshipUtils = require(script.Parent.viewerRelationshipUtils)
+
+local function getIsTrustedConnectionsStatusFromProfileResponse(p)
+	local viewerRelationship = viewerRelationshipUtils.getViewerRelationshipFromProfileResponse(p)
+	if viewerRelationship then
+		return viewerRelationshipUtils.isViewerTrustedFriendsFromViewerRelationship(viewerRelationship)
+	end
+	return false
+end
+
+return getIsTrustedConnectionsStatusFromProfileResponse

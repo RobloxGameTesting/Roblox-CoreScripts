@@ -1,0 +1,244 @@
+local parent = script.Parent
+
+local Types = require(parent.util.Types)
+
+local RunService = game:GetService("RunService")
+local UGCValidationService = game:GetService("UGCValidationService")
+local StudioService = if RunService:IsStudio() then game:GetService("StudioService") else nil
+local RbxAnalyticsService = game:GetService("RbxAnalyticsService")
+
+local getEngineFeatureEngineUGCValidationReportScriptTime = require(parent.flags.getEngineFeatureEngineUGCValidationReportScriptTime)
+
+local getEngineFeatureEngineUGCValidationIECTelemetry = require(parent.flags.getEngineFeatureEngineUGCValidationIECTelemetry)
+
+local getEngineFeatureEngineUGCValidateFACSJointTransformsWithinBounds = require(parent.flags.getEngineFeatureEngineUGCValidateFACSJointTransformsWithinBounds)
+
+local getEngineFeatureEngineUGCValidatePropertiesSensible = require(parent.flags.getEngineFeatureEngineUGCValidatePropertiesSensible)
+
+local getFFlagUGCValidationEyebrowEyelashSupport = require(parent.flags.getFFlagUGCValidationEyebrowEyelashSupport)
+
+local function joinTables(...)
+	local result = {}
+	for i = 1, select("#", ...) do
+		for k, v in select(i, ...) do
+			result[k] = v
+		end
+	end
+	return result
+end
+
+local Analytics = {}
+
+Analytics.ErrorType = {
+	resetPhysicsData_FailedToLoadMesh = "resetPhysicsData_FailedToLoadMesh",
+	validateAccurateBoundingBox = "validateAccurateBoundingBox",
+	validateScaleType_InvalidAvatarPartScaleType = "validateScaleType_InvalidAvatarPartScaleType",
+	validateAssetCreator_DependencyNotOwnedByCreator = "validateAssetCreator_DependencyNotOwnedByCreator",
+	validateAssetCreator_FailedToLoad = "validateAssetCreator_FailedToLoad",
+	validateAssetCreator_TooManyDependencies = "validateAssetCreator_TooManyDependencies",
+	validateAssetTransparency_AssetTransparencyThresholds = "validateAssetTransparency_AssetTransparencyThresholds",
+	validateBodyPartCollisionFidelity = "validateBodyPartCollisionFidelity",
+	validateCanLoad = "validateCanLoad",
+	validateDependencies_IsNotApproved = "validateDependencies_IsNotApproved",
+	validateDependencies_IsRestrictedUserId = "validateDependencies_IsRestrictedUserId",
+	validateDependencies_IsReviewing = "validateDependencies_IsReviewing",
+	validateDependencies_ParseFailure = "validateDependencies_ParseFailure",
+	validateDescendantMeshMetrics_FailedToLoadMesh = "validateDescendantMeshMetrics_FailedToLoadMesh",
+	validateDescendantMeshMetrics_HasSkinnedMeshMismatch = "validateDescendantMeshMetrics_HasSkinnedMeshMismatch",
+	validateDescendantMeshMetrics_NoSkinningInfo = "validateDescendantMeshMetrics_NoSkinningInfo",
+	validateDescendantMeshMetrics_TooFarFromOrigin = "validateDescendantMeshMetrics_TooFarFromOrigin",
+	validateDynamicHeadMeshPartFormat_FailedToLoadMesh = "validateDynamicHeadMeshPartFormat_FailedToLoadMesh",
+	validateDynamicHeadMeshPartFormat_ValidateDynamicHeadMesh = "validateDynamicHeadMeshPartFormat_ValidateDynamicHeadMesh",
+	validateFullBody_IncorrectAssetTypeSet = "validateFullBody_IncorrectAssetTypeSet",
+	validateFullBody_InstancesMissing = "validateFullBody_InstancesMissing",
+	validateFullBody_MeshIdsMissing = "validateFullBody_MeshIdsMissing",
+	validateHSR_NoWrapLayer = "validateHSR_NoWrapLayer",
+	validateInstanceTree = "validateInstanceTree",
+	validateInstanceTree_InvalidDescendants = "validateInstanceTree_InvalidDescendants",
+	validateLayeredClothingAccessory_AssetTypeNotAllowedAsLayeredClothing = "validateLayeredClothingAccessory_AssetTypeNotAllowedAsLayeredClothing",
+	validateLayeredClothingAccessory_FailedToLoadMesh = "validateLayeredClothingAccessory_FailedToLoadMesh",
+	validateLayeredClothingAccessory_NoInnerCageId = "validateLayeredClothingAccessory_NoInnerCageId",
+	validateLayeredClothingAccessory_NoMeshId = "validateLayeredClothingAccessory_NoMeshId",
+	validateLayeredClothingAccessory_NoOuterCageId = "validateLayeredClothingAccessory_NoOuterCageId",
+	validateLayeredClothingAccessory_NoWrapLayer = "validateLayeredClothingAccessory_NoWrapLayer",
+	validateLayeredClothingAccessoryMeshPartAssetFormatMatch_MeshIdMismatch = "validateLayeredClothingAccessoryMeshPartAssetFormatMatch_MeshIdMismatch",
+	validateLayeredClothingAccessoryMeshPartAssetFormatMatch_TextureIdMismatch = "validateLayeredClothingAccessoryMeshPartAssetFormatMatch_TextureIdMismatch",
+	validateLegacyAccessory_AssetTypeNotAllowedAsRigidAccessory = "validateLegacyAccessory_AssetTypeNotAllowedAsRigidAccessory",
+	validateLegacyAccessoryMeshPartAssetFormatMatch_MeshIdMismatch = "validateLegacyAccessoryMeshPartAssetFormatMatch_MeshIdMismatch",
+	validateLegacyAccessoryMeshPartAssetFormatMatch_TextureIdMismatch = "validateLegacyAccessoryMeshPartAssetFormatMatch_TextureIdMismatch",
+	validateLimbsAndTorso_FolderInfoMismatch = "validateLimbsAndTorso_FolderInfoMismatch",
+	validateLimbsAndTorso_R6FolderHasChildren = "validateLimbsAndTorso_R6FolderHasChildren",
+	validateLimbsAndTorso_TopLevelFolders = "validateLimbsAndTorso_TopLevelFolders",
+	validateMeshPartAccessory_DoubleSided = "validateMeshPartAccessory_DoubleSided",
+	validateMeshPartAccessory_FailedToLoadMesh = "validateMeshPartAccessory_FailedToLoadMesh",
+	validateMeshPartAccessory_NoMeshId = "validateMeshPartAccessory_NoMeshId",
+	validateMeshPartBodyPart_ValidateWithSchema = "validateMeshPartBodyPart_ValidateWithSchema",
+	validatePackage_FailedToParse = "validatePackage_FailedToParse",
+	validateSingleInstance_MultipleInstances = "validateSingleInstance_MultipleInstances",
+	validateSingleInstance_ZeroInstances = "validateSingleInstance_ZeroInstances",
+	validateSurfaceAppearances_InvalidAlphaMode = "validateSurfaceAppearances_InvalidAlphaMode",
+	validateTags = "validateTags",
+	validateThumbnailConfiguration_InvalidTarget = "validateThumbnailConfiguration_InvalidTarget",
+	validateThumbnailConfiguration_OutsideView = "validateThumbnailConfiguration_OutsideView",
+	validateDynamicHeadMeshPartFormat_ValidateDynamicHeadMeshControls = "validateDynamicHeadMeshPartFormat_ValidateDynamicHeadMeshControls",
+	validateRenderMeshInsideOuterCageMesh_FailedToExecute = "validateRenderMeshInsideOuterCageMesh_FailedToExecute",
+	validateRenderMeshInsideOuterCageMesh_MaxOutsideCageMeshExceeded = "validateRenderMeshInsideOuterCageMesh_MaxOutsideCageMeshExceeded",
+	validateLayeredClothingAccessory_CageOriginOutOfBounds = "validateLayeredClothingAccessory_CageOriginOutOfBounds",
+	validateBodyPart_CageOriginOutOfBounds = "validateBodyPart_CageOriginOutOfBounds",
+	validateExcludedModifiedCageUVs_FailedToExecute = "validateExcludedModifiedCageUVs_FailedToExecute",
+	validateExcludedModifiedCageUVs_UnexpectedUVValue = "validateExcludedModifiedCageUVs_UnexpectedUVValue",
+	validateMainModifiedCageUVs_FailedToExecute = "validateMainModifiedCageUVs_FailedToExecute",
+	validateMainModifiedCageUVs_TooFewModifiedUVsFound = "validateMainModifiedCageUVs_TooFewModifiedUVsFound",
+	validateRenderMeshInsideModifiedOuterCageArea_FailedToExecute = "validateRenderMeshInsideModifiedOuterCageArea_FailedToExecute",
+	validateRenderMeshInsideModifiedOuterCageArea_RenderMeshNotPositionedCorrectly = "validateRenderMeshInsideModifiedOuterCageArea_RenderMeshNotPositionedCorrectly",
+	validateCagingRelevancy_FailedToExecute = "validateCagingRelevancy_FailedToExecute",
+	validateCagingRelevancy_IrrelevantCaging = "validateCagingRelevancy_IrrelevantCaging",
+	validateCageMeshDistance_FailedToExecute = "validateCageMeshDistance_FailedToExecute",
+	validateCageMeshDistance_OuterCageToMeshDistance = "validateCageMeshDistance_OuterCageToMeshDistance",
+	validatePartSizeWithinRenderSizeLimits_SizeExceeded = "validatePartSizeWithinRenderSizeLimits_SizeExceeded",
+	validateLayeredClothingAccessory_HandleIsScaled = "validateLayeredClothingAccessory_HandleIsScaled",
+	resetPhysicsData_LargeMass = "resetPhysicsData_LargeMass",
+	validateBodyAttPosRelativeToParent_PartAboveParent = "validateBodyAttPosRelativeToParent_PartAboveParent",
+	validateBodyAttPosRelativeToParent_ParentBelowPart = "validateBodyAttPosRelativeToParent_ParentBelowPart",
+	validateBodyBlockingTests_ZeroMeshSize = "validateBodyBlockingTests_ZeroMeshSize",
+	validateFullBody_ZeroMeshSize = "validateFullBody_ZeroMeshSize",
+	validateDeformedLayeredClothingInRenderBounds_FailedToExecute = "validateDeformedLayeredClothingInRenderBounds_FailedToExecute",
+	validateDeformedLayeredClothingInRenderBounds_ClothingOutOfBounds = "validateDeformedLayeredClothingInRenderBounds_ClothingOutOfBounds",
+}
+
+Analytics.ErrorType.validateMeshSizeProperty_FailedToLoadMesh = "validateMeshSizeProperty_FailedToLoadMesh"
+Analytics.ErrorType.validateMeshSizeProperty_Mismatch = "validateMeshSizeProperty_Mismatch"
+
+Analytics.ErrorType.validateBodyPartVertsSkinnedToR15_FailedToFetchSkinning = "validateBodyPartVertsSkinnedToR15_FailedToFetchSkinning"
+
+Analytics.ErrorType.validateBodyPartVertsSkinnedToR15_BodyIsSkinnedToFakeJoints = "validateBodyPartVertsSkinnedToR15_BodyIsSkinnedToFakeJoints"
+
+Analytics.ErrorType.validateSkinningTransfer_FailedToExecute = "validateSkinningTransfer_FailedToExecute"
+Analytics.ErrorType.validateSkinningTransfer_BodyPartsWithSpecialJoints = "validateSkinningTransfer_BodyPartsWithSpecialJoints"
+
+Analytics.ErrorType.validateSkinningTransfer_SkinningTransferOverride = "validateSkinningTransfer_SkinningTransferOverride"
+
+Analytics.ErrorType.validateSkinningTransfer_Weights = "validateSkinningTransfer_Weights"
+
+if getFFlagUGCValidationEyebrowEyelashSupport() then
+	Analytics.ErrorType.validateSkinningTransfer_RequiredAssetTypes = "validateSkinningTransfer_RequiredAssetTypes"
+end
+
+if getEngineFeatureEngineUGCValidatePropertiesSensible() then
+	Analytics.ErrorType.validatePropertiesSensible_IncorrectPropertiesFound = "validatePropertiesSensible_IncorrectPropertiesFound"
+end
+
+Analytics.ErrorType.validateHSR_FileDataInvalid = "validateHSR_FileDataInvalid"
+
+Analytics.ErrorType.validataHSR_HSRMeshIdsMismatch = "validataHSR_HSRMeshIdsMismatch"
+
+if getEngineFeatureEngineUGCValidateFACSJointTransformsWithinBounds() then
+	Analytics.ErrorType.validateFACSJointTransformsWithinBounds_Error = "validateFACSJointTransformsWithinBounds_Error"
+	Analytics.ErrorType.validateFACSJointTransformsWithinBounds_OOB = "validateFACSJointTransformsWithinBounds_OOB"
+end
+
+setmetatable(Analytics.ErrorType, {
+	__index = function(self, key): string
+		return `UNREGISTERED_{key}`
+	end,
+})
+
+Analytics.metadata = {}
+
+function Analytics.setMetadata(items)
+	local metadata = {}
+	for k, item in items do
+		metadata[k] = tostring(item)
+	end
+	Analytics.metadata = metadata
+end
+
+function Analytics.shouldReportIECTelemetry(p): boolean
+	if not getEngineFeatureEngineUGCValidationIECTelemetry() then
+		return false
+	end
+
+	if not p then
+		return false
+	end
+
+	if RunService:IsStudio() or not p.allowEditableInstances or not p.isServer then
+		return false
+	end
+
+	return true
+end
+
+function Analytics.reportCounter(p, p2, p3)
+	if Analytics.shouldReportIECTelemetry(p3) then
+		UGCValidationService:ReportUGCValidationCounter(p, p2)
+	end
+end
+
+function Analytics.reportFailure(errorType: string, options, p)
+	local text = RunService:IsStudio() and "studio" or "rcc"
+	local joinedTables = joinTables(Analytics.metadata, options or {}, {
+		errorType = errorType,
+		studioSid = RbxAnalyticsService:GetSessionId(),
+		clientId = RbxAnalyticsService:GetClientId(),
+		placeId = game.PlaceId,
+		userId = if StudioService then StudioService:GetUserId() else 0,
+	})
+	RbxAnalyticsService:SendEventDeferred(text, "ugcValidation", "failure", joinedTables)
+
+	if Analytics.shouldReportIECTelemetry(p) then
+		UGCValidationService:ReportUGCValidationFailureTelemetry(errorType)
+	end
+end
+
+function Analytics.reportThumbnailing(time: number, options)
+	local text = RunService:IsStudio() and "studio" or "rcc"
+	local joinedTables = joinTables(Analytics.metadata, options or {}, {
+		time = time,
+		studioSid = RbxAnalyticsService:GetSessionId(),
+		clientId = RbxAnalyticsService:GetClientId(),
+		placeId = game.PlaceId,
+		userId = if StudioService then StudioService:GetUserId() else 0,
+	})
+	RbxAnalyticsService:SendEventDeferred(text, "ugcValidation", "thumbnailing", joinedTables)
+end
+
+function Analytics.recordScriptTime(key: string, p: number, p2)
+	if not getEngineFeatureEngineUGCValidationReportScriptTime() then
+		return
+	end
+
+	if not p2.scriptTimes then
+		p2.scriptTimes = {}
+	end
+
+	local scriptTimes = p2.scriptTimes
+	if not scriptTimes[key] then
+		scriptTimes[key] = 0
+	end
+
+	local elapsed = tick() - p
+	scriptTimes[key] += elapsed
+end
+
+function Analytics.reportScriptTimes(data)
+	if not getEngineFeatureEngineUGCValidationReportScriptTime() then
+		return
+	end
+
+	if data.isServer and not RunService:IsStudio() and data.scriptTimes then
+		assert(Analytics.metadata, "Metadata is never nil")
+		local entrypoint = Analytics.metadata.entrypoint
+
+		local v = "FullBody"
+		if data.assetTypeEnum then
+			v = data.assetTypeEnum.Name
+		elseif entrypoint and type(entrypoint) == "string" and #entrypoint > 0 then
+			v = entrypoint
+		end
+
+		UGCValidationService:ReportUGCValidationTelemetry(v, data.scriptTimes)
+	end
+end
+
+return Analytics

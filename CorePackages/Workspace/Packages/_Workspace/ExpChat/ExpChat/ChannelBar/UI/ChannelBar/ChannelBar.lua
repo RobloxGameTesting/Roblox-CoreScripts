@@ -1,0 +1,511 @@
+local TextChatService = game:GetService("TextChatService")
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local ExpChat = script:FindFirstAncestor("ExpChat")
+local parent = ExpChat.Parent
+local Config = require(ExpChat.Config)
+local React = require(parent.React)
+local ReactFocusNavigation = require(parent.ReactFocusNavigation)
+local SignalsReact = require(parent.SignalsReact)
+local createEffect = require(parent.Signals).createEffect
+local ExpChatShared = require(parent.ExpChatShared)
+local Cryo = require(parent.Cryo)
+local UIBlox = require(parent.UIBlox)
+
+local Analytics = ExpChatShared.Analytics
+
+local CursorKind = UIBlox.App.SelectionImage.CursorKind
+local Images = UIBlox.App.ImageSet.Images
+local ImageSetLabel = UIBlox.Core.ImageSet.ImageSetLabel
+local useSelectionCursor = UIBlox.App.SelectionImage.useSelectionCursor
+
+local useInterpolatedClientSettings = require(ExpChat.ClientSettings.useInterpolatedClientSettings)
+local GetFocusNavigationStore = require(ExpChat.Stores.GetFocusNavigationStore)
+local focusNavigationStore = GetFocusNavigationStore(false)
+local FFlagExpChatUseChannelTabsStore = require(parent.SharedFlags).FFlagExpChatUseChannelTabsStore
+local FFlagExpChatTabShortcutNav = require(parent.SharedFlags).FFlagExpChatTabShortcutNav
+local expChatPerfTracker = require(parent.ChatUIPrimitives).Telemetry.ExpChatPerfTracker
+local fFlagExpChatPerfTrackerTabName = require(parent.ChatUIPrimitives).Flags.FFlagExpChatPerfTrackerTabName
+local FFlagGlobalTextChatAddPlaySessionField = require(ExpChat.Flags.FFlagGlobalTextChatAddPlaySessionField)
+local FFlagExpChatStickyTabs = require(parent.SharedFlags).FFlagExpChatStickyTabs
+local FFlagExpChatStickyTabsLogExposure = require(ExpChat.Flags.FFlagExpChatStickyTabsLogExposure)
+local GetChatLayoutStore = require(ExpChat.Stores.GetChatLayoutStore)
+local FFlagExpChatMemoizeChannelBar = require(ExpChat.Flags.FFlagExpChatMemoizeChannelBar)
+
+local ChannelTab = require(script.Parent.Parent.ChannelTab)
+local logStickyTabsExposure = require(ExpChat.StickyTabs.logStickyTabsExposure)
+
+local joined = Cryo.List.join(
+	Analytics.DefaultStandardizedFields,
+	{ Enum.TelemetryStandardizedField.AddPlaceInstanceId },
+	if FFlagGlobalTextChatAddPlaySessionField then { Enum.TelemetryStandardizedField.AddPlaySessionId } else {}
+)
+
+local iconsnavigationcycleDown = Images["icons/navigation/cycleDown"]
+local white = Color3.fromRGB(255, 255, 255)
+
+local color = Color3.fromRGB(100, 100, 100)
+
+local count = game:DefineFastInt("ExpChatTabNavFocusPollDelayFrames", 3)
+local count2 = game:DefineFastInt("ExpChatTabNavFocusPollFrames", 4)
+
+local function countAllChannelTabs(allChannelTabs) -- 1 equivalent call inferred from this helper
+	local count = 0
+	for _ in pairs(allChannelTabs) do
+		count += 1
+	end
+	return count
+end
+
+local function setTransparency(p: number?, transparencyValue) -- 9 equivalent calls inferred from this helper
+	return transparencyValue:map(function(value)
+		return if p == nil then 1 else p + value * (1 - p)
+	end)
+end
+
+local function ChannelBar(props)
+	local count3 = countAllChannelTabs(props.allChannelTabs) -- inferred equivalent call
+	local y = Config.ChatWindowSize.Y.Scale * props.chatWindowSettings.HeightScale * Config.ChatWindowMaxWidth
+
+	local state, setState = React.useState(false)
+	local visible, setVisible = React.useState(false)
+
+	local signalState = SignalsReact.useSignalState(GetChatLayoutStore(false).getChatWindowWidth)
+	local state2, setState2 = React.useState(1024)
+
+	local isLayoutReady, setIsLayoutReady = React.useState(false)
+
+	local signalState2 = SignalsReact.useSignalState(focusNavigationStore.getChatInputBarFocused)
+	local ref = React.useRef(nil)
+	local focusGuiObject = ReactFocusNavigation.useFocusGuiObject()
+	local selectionImageObject = useSelectionCursor(CursorKind.Invisible)
+	local selectionImageObject2 = useSelectionCursor(CursorKind.RoundedSlot)
+
+	local state3, setState3
+	if FFlagExpChatTabShortcutNav then
+		state3, setState3 = React.useState(nil)
+	end
+	local ref2 = if FFlagExpChatTabShortcutNav then React.useRef({}) else nil
+
+	local state4, setState4
+	if FFlagExpChatTabShortcutNav then
+		state4, setState4 = React.useState(nil)
+	end
+
+	local v = signalState or state2
+	local flag = v < count3 * Config.ChannelTabsSettings.MinTabWidth
+
+	local count4 = not flag and count3
+		or math.floor(
+			(v - Config.ChannelTabsSettings.DropdownIconContainerWidth) / Config.ChannelTabsSettings.MinTabWidth
+		)
+
+	local xOffset = (v - (flag and Config.ChannelTabsSettings.DropdownIconContainerWidth or 0)) / count4
+
+	local yOffset = (count3 - count4) * 40
+
+	local v2 = if FFlagExpChatMemoizeChannelBar
+		then React.useCallback(function(p)
+			return setTransparency(p, props.transparencyValue)
+		end, { props.transparencyValue })
+		else nil
+
+	React.useEffect(function()
+		if not FFlagExpChatTabShortcutNav then
+			return
+		end
+		focusNavigationStore.setTabBarVisible(props.visible)
+		return function()
+			focusNavigationStore.setTabBarVisible(false)
+		end
+	end, { props.visible })
+
+	React.useEffect(function()
+		if not FFlagExpChatTabShortcutNav then
+			return
+		end
+		focusNavigationStore.setTabBarRoot(state3)
+		return function()
+			focusNavigationStore.setTabBarRoot(nil)
+		end
+	end, { state3 })
+
+	local function somethingElseHoldsFocus() -- 2 equivalent calls inferred from this helper
+		return focusNavigationStore.getIsChatFocused() and not focusNavigationStore.getIsTabBarFocused()
+			or UserInputService:GetFocusedTextBox() ~= nil
+	end
+
+	React.useEffect(function()
+		if not FFlagExpChatTabShortcutNav then
+			return
+		end
+		local flag = false
+
+		local effect = createEffect(function(p)
+			local tabNavFocusRequestTime = focusNavigationStore.getTabNavFocusRequestTime(p)
+			local tabNavFocusTabName = focusNavigationStore.getTabNavFocusTabName(p)
+			if tabNavFocusRequestTime == nil then
+				return
+			end
+
+			local allChannelTab = if tabNavFocusTabName then props.allChannelTabs[tabNavFocusTabName] else nil
+			if allChannelTab == nil then
+				focusNavigationStore.clearTabNavFocusRequest()
+				return
+			end
+
+			local tabIndex
+			if FFlagExpChatUseChannelTabsStore then
+				tabIndex = allChannelTab.tabIndex
+			else
+				tabIndex = allChannelTab.TabIndex
+			end
+			setVisible(tabIndex > count4)
+
+			local function superseded() -- 3 equivalent calls inferred from this helper
+				return flag or focusNavigationStore.getTabNavFocusRequestTime(false) ~= tabNavFocusRequestTime
+			end
+
+			task.spawn(function()
+				for _ = 1, count do
+					RunService.Heartbeat:Wait()
+					if superseded() then -- inferred equivalent call
+						return
+					end
+				end
+				for i = 1, count2 do
+					if i > 1 then
+						RunService.Heartbeat:Wait()
+					end
+					if superseded() then -- inferred equivalent call
+						return
+					elseif not somethingElseHoldsFocus() then -- inferred equivalent call
+						setState4(tabNavFocusTabName)
+						focusNavigationStore.clearTabNavFocusRequest()
+						return
+					end
+				end
+
+				if not superseded() then -- inferred equivalent call
+					focusNavigationStore.clearTabNavFocusRequest()
+				end
+			end)
+		end)
+		return function()
+			flag = true
+			effect()
+		end
+	end, { count4, props.allChannelTabs })
+
+	React.useEffect(function()
+		if not FFlagExpChatTabShortcutNav or state4 == nil then
+			return
+		elseif somethingElseHoldsFocus() then -- inferred equivalent call
+			setState4(nil)
+			return
+		end
+		local entry = ref2.current[state4]
+		if entry then
+			focusGuiObject(entry)
+			setState4(nil)
+		elseif props.allChannelTabs[state4] == nil then
+			setState4(nil)
+		end
+	end, { state4, visible, props.allChannelTabs, focusGuiObject })
+
+	local result = React.useMemo(function(): boolean
+		for _, allChannelTab in pairs(props.allChannelTabs) do
+			local tabIndex = if FFlagExpChatUseChannelTabsStore then allChannelTab.tabIndex else allChannelTab.TabIndex
+			if tabIndex > count4 and allChannelTab.HasUnreadMessages then
+				return true
+			end
+		end
+		return false
+	end, { count4, props.allChannelTabs })
+
+	local function handleTabSelected(channelName: string)
+		local allChannelTab = props.allChannelTabs[channelName]
+		if allChannelTab == nil then
+			return
+		end
+		local tabIndex = if FFlagExpChatUseChannelTabsStore then allChannelTab.tabIndex else allChannelTab.TabIndex
+		local flag = tabIndex <= count4
+		local kind = if FFlagExpChatUseChannelTabsStore then allChannelTab.type else allChannelTab.Type
+		expChatPerfTracker.cancelAll()
+		expChatPerfTracker.start(
+			expChatPerfTracker.Events.ChatWindowTabSwitchTTI,
+			{ tabId = channelName },
+			if fFlagExpChatPerfTrackerTabName then { tabName = channelName } else nil
+		)
+		if not flag and signalState2 and ref.current then
+			focusGuiObject(ref.current)
+		end
+		Analytics:TelemetryLogEvent(Analytics.ExpChatTabClickedConfig, {
+			name = channelName,
+			type = kind or "Unknown",
+			index = tabIndex,
+			in_overflow = not flag,
+			badge_count = if allChannelTab.HasUnreadMessages then 1 else 0,
+			previous_tab_name = props.selectedTabName,
+		}, joined)
+		if FFlagExpChatStickyTabs and FFlagExpChatStickyTabsLogExposure then
+			logStickyTabsExposure(channelName, props.selectedTabName)
+		end
+		props.onTabSelected(props.allTextChannels[channelName], not flag, channelName, kind)
+		setVisible(false)
+	end
+
+	local ref3 = if FFlagExpChatMemoizeChannelBar then React.useRef(handleTabSelected) else nil
+	if ref3 then
+		ref3.current = handleTabSelected
+	end
+
+	local v3 = if FFlagExpChatMemoizeChannelBar
+		then React.useCallback(function(p: string)
+			assert(ref3, "handleTabSelectedRef is set when channel bar memoization is on")
+			ref3.current(p)
+		end, {})
+		else nil
+
+	local v4 = if FFlagExpChatMemoizeChannelBar and FFlagExpChatTabShortcutNav
+		then React.useCallback(function(p, key: string)
+			ref2.current[key] = p
+		end, {})
+		else nil
+
+	local children = {}
+	children["$layout"] = React.createElement("UIListLayout", {
+		SortOrder = Enum.SortOrder.LayoutOrder,
+		FillDirection = Enum.FillDirection.Horizontal,
+	})
+
+	local children2 = {}
+	children2["$layout"] = React.createElement("UIListLayout", {
+		SortOrder = Enum.SortOrder.LayoutOrder,
+		FillDirection = Enum.FillDirection.Vertical,
+	})
+
+	for channelName, allChannelTab in pairs(props.allChannelTabs) do
+		local tabIndex = if FFlagExpChatUseChannelTabsStore then allChannelTab.tabIndex else allChannelTab.TabIndex
+		local isTabVisibleToUser = tabIndex <= count4
+		local textChannel = props.allTextChannels[channelName]
+
+		local tabType = if FFlagExpChatUseChannelTabsStore then allChannelTab.type else allChannelTab.Type
+		local tabRef
+		if FFlagExpChatTabShortcutNav then
+			if FFlagExpChatMemoizeChannelBar then
+				tabRef = v4
+			else
+				tabRef = function(p)
+					ref2.current[channelName] = p
+				end
+			end
+		end
+		local channelTab = React.createElement(ChannelTab, {
+			channelTabsSettings = props.channelTabsSettings,
+			channelName = channelName,
+			textChannel = textChannel,
+			tabType = tabType,
+			hasUnreadMessages = allChannelTab.HasUnreadMessages,
+			isDividerVisible = (tabIndex < count4 or flag) and tabIndex < count3,
+			isTabCollapsed = not isTabVisibleToUser,
+			isTabSelected = props.selectedTabName and props.selectedTabName == channelName,
+			tabIndex = tabIndex,
+			isTabVisibleToUser = isTabVisibleToUser or visible,
+			isLayoutReady = isLayoutReady,
+			tabRef = tabRef,
+			onTabSelected = if FFlagExpChatMemoizeChannelBar
+				then v3
+				else function()
+					handleTabSelected(channelName)
+				end,
+			setTransparency = if FFlagExpChatMemoizeChannelBar
+				then v2
+				else function(p)
+					return setTransparency(p, props.transparencyValue)
+				end,
+		})
+
+		if isTabVisibleToUser then
+			children[tabIndex] = React.createElement("Frame", {
+				Size = UDim2.new(0, xOffset, 1, 0),
+				BackgroundTransparency = 1,
+				LayoutOrder = tabIndex,
+			}, { ChannelTab = channelTab })
+		else
+			local layoutOrder = tabIndex - count4
+			children2[layoutOrder] = React.createElement("Frame", {
+				Size = UDim2.new(1, 0, 0, 40),
+				BackgroundTransparency = 1,
+				LayoutOrder = layoutOrder,
+			}, { ChannelTab = channelTab })
+		end
+	end
+
+	local channelTabsConfiguration = TextChatService:FindFirstChildOfClass("ChannelTabsConfiguration")
+	local channelTabsSettings = props.channelTabsSettings
+	local interpolatedClientSettings = useInterpolatedClientSettings(channelTabsSettings)
+	local backgroundTransparency = interpolatedClientSettings.BackgroundTransparency
+
+	local backgroundColor3 = (if FFlagExpChatMemoizeChannelBar then interpolatedClientSettings else useInterpolatedClientSettings(channelTabsSettings)).BackgroundColor3
+
+	return React.createElement("Frame", {
+		Size = UDim2.new(1, 0, 0, Config.ChannelTabsSettings.HorizontalBarHeight),
+		BackgroundTransparency = 1,
+		Visible = props.visible,
+		BorderSizePixel = 0,
+		ZIndex = 3,
+		ref = if FFlagExpChatTabShortcutNav then setState3 else nil,
+		[React.Event.MouseEnter] = props.onHovered,
+		[React.Event.MouseLeave] = props.onUnhovered,
+		[React.Change.AbsoluteSize] = function(guiObject)
+			setState2(guiObject.AbsoluteSize.X)
+			setIsLayoutReady(true)
+			if channelTabsConfiguration then
+				channelTabsConfiguration:SetAbsoluteSize(guiObject.AbsoluteSize)
+			end
+		end,
+		[React.Change.AbsolutePosition] = function(guiObject)
+			if channelTabsConfiguration then
+				channelTabsConfiguration:SetAbsolutePosition(guiObject.AbsolutePosition)
+			end
+		end,
+	}, {
+		HorizontalBar = React.createElement("Frame", {
+			Size = UDim2.fromScale(1, 1),
+			BackgroundTransparency = 1,
+			BorderSizePixel = 0,
+		}, {
+			ContentContainer = React.createElement("Frame", {
+				Size = UDim2.fromScale(1, 1),
+				BackgroundTransparency = 1,
+				BorderSizePixel = 0,
+				ClipsDescendants = true,
+			}, children),
+			TopCorner = React.createElement("ImageLabel", {
+				BackgroundTransparency = 1,
+				ImageColor3 = backgroundColor3,
+				ImageTransparency = setTransparency(backgroundTransparency, props.transparencyValue), -- inferred equivalent call
+				Image = "rbxasset://textures/ui/TopRoundedRect8px.png",
+				ScaleType = Enum.ScaleType.Slice,
+				Size = UDim2.new(1, 0, 0, 8),
+				SliceCenter = Rect.new(8, 8, 24, 32),
+				BorderSizePixel = 0,
+				Selectable = true,
+				SelectionImageObject = selectionImageObject,
+				ref = props.topBorderRef,
+			}),
+			BottomBorder = React.createElement("Frame", {
+				Size = UDim2.new(1, 0, 0, 1),
+				Position = UDim2.new(0, 0, 1, -1),
+				BackgroundColor3 = Config.ChannelTabsSettings.BorderColor3,
+				BackgroundTransparency = setTransparency( -- inferred equivalent call
+					Config.ChannelTabsSettings.BorderTransparency,
+					props.transparencyValue
+				),
+				BorderSizePixel = 0,
+			}),
+
+			Background = React.createElement("Frame", {
+				Size = UDim2.new(
+					1,
+					0,
+					0,
+					Config.ChannelTabsSettings.HorizontalBarHeight - 8 - 1
+				),
+				Position = UDim2.new(0, 0, 0, 8),
+				BackgroundColor3 = backgroundColor3,
+				BackgroundTransparency = setTransparency(backgroundTransparency, props.transparencyValue), -- inferred equivalent call
+				BorderSizePixel = 0,
+			}),
+		}),
+		DropdownButton = flag and React.createElement("Frame", {
+			AnchorPoint = Vector2.new(1, 0),
+			Position = UDim2.new(1, 0, 0, 8),
+			Size = UDim2.new(
+				0,
+				Config.ChannelTabsSettings.DropdownIconContainerWidth,
+				1,
+				-9
+			),
+			BackgroundColor3 = Color3.fromRGB(255, 0, 0),
+			BackgroundTransparency = 1,
+			BorderSizePixel = 0,
+		}, {
+			TextButton = React.createElement("TextButton", {
+				AnchorPoint = Vector2.new(1, 0.5),
+				Position = UDim2.new(1, -Config.ChannelTabsSettings.DropdownIconPadding / 2, 0.5, -4),
+				Size = UDim2.new(0, 27, 0, 27),
+				BackgroundTransparency = setTransparency(if state then 0.3 else 1, props.transparencyValue), -- inferred equivalent call
+				BackgroundColor3 = color,
+				Text = "",
+				BorderSizePixel = 0,
+				Selectable = true,
+				SelectionImageObject = selectionImageObject2,
+				ref = ref,
+				[React.Event.MouseEnter] = function()
+					setState(true)
+				end,
+				[React.Event.MouseLeave] = function()
+					setState(false)
+				end,
+				[React.Event.Activated] = function()
+					setVisible(not visible)
+				end,
+			}, {
+				UICorner = React.createElement("UICorner", { CornerRadius = UDim.new(0, 27) }),
+				DropdownIconImage = React.createElement(ImageSetLabel, {
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					Position = UDim2.fromScale(0.5, 0.5),
+					Size = UDim2.fromScale(0.6, 0.6),
+					BackgroundTransparency = 1,
+					Image = iconsnavigationcycleDown,
+					ImageColor3 = white,
+					ImageTransparency = setTransparency(0, props.transparencyValue), -- inferred equivalent call
+					ScaleType = Enum.ScaleType.Stretch,
+					BorderSizePixel = 0,
+				}),
+			}),
+			UnreadDot = result and React.createElement("Frame", {
+				Size = UDim2.new(0, 8, 0, 8),
+				Position = UDim2.new(0, 18, 0.5, -4),
+				AnchorPoint = Vector2.new(1, 0.5),
+				BackgroundColor3 = Config.ChannelTabsSettings.UnreadDotColor3,
+				BackgroundTransparency = setTransparency(0, props.transparencyValue), -- inferred equivalent call
+				BorderSizePixel = 0,
+			}, {
+				UICorner = React.createElement("UICorner", { CornerRadius = UDim.new(1, 0) }),
+			}),
+		}),
+		DropdownMenu = flag and React.createElement("Frame", {
+			AnchorPoint = Vector2.new(1, 0),
+			Position = UDim2.new(1, -1, 0, Config.ChannelTabsSettings.HorizontalBarHeight + 1),
+			Size = UDim2.new(0, 150, 0, yOffset),
+			BackgroundTransparency = 1,
+			Visible = visible,
+		}, {
+			UISizeConstraint = React.createElement("UISizeConstraint", {
+				MaxSize = Vector2.new(150, y),
+			}),
+			Border = React.createElement("UIStroke", {
+				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+				Color = Config.ChannelTabsSettings.BorderColor3,
+				Transparency = setTransparency(Config.ChannelTabsSettings.BorderTransparency, props.transparencyValue), -- inferred equivalent call
+			}),
+			ScrollView = React.createElement("ScrollingFrame", {
+				Size = UDim2.fromScale(1, 1),
+				CanvasSize = UDim2.new(0, 150, 0, yOffset),
+				BackgroundTransparency = setTransparency(0, props.transparencyValue), -- inferred equivalent call
+				ScrollBarThickness = 4,
+				ScrollBarImageTransparency = setTransparency(0, props.transparencyValue), -- inferred equivalent call
+				ScrollingDirection = Enum.ScrollingDirection.Y,
+				ElasticBehavior = Enum.ElasticBehavior.Always,
+				ClipsDescendants = true,
+				Selectable = false,
+				BorderSizePixel = 0,
+			}, children2),
+		}),
+	})
+end
+
+return ChannelBar

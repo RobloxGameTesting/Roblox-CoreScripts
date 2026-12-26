@@ -1,0 +1,65 @@
+local AppChat = script:FindFirstAncestor("AppChat")
+local parent = AppChat.Parent
+
+local Cryo = require(parent.Cryo)
+local Foundation = require(parent.Foundation)
+local React = require(parent.React)
+local types = require(AppChat.types)
+local useTokens = Foundation.Hooks.useTokens
+
+local useChatPagePadding = require(AppChat.Contexts.ChatPagePadding.useChatPagePadding)
+
+local v = {
+	actionText = "PLACEHOLDER Action",
+	bodyText = "PLACEHOLDER Body",
+	onActivated = function() end,
+	onDismissed = function() end,
+}
+
+local function ConversationBanner(p)
+	local union = Cryo.Dictionary.union(v, p)
+	local tokens = useTokens()
+	local medium = tokens.Padding.Medium
+	local chatPagePadding = useChatPagePadding()
+
+	return React.createElement(Foundation.View, {
+		padding = {
+			left = UDim.new(0, chatPagePadding.left),
+			right = UDim.new(0, chatPagePadding.right),
+			top = UDim.new(0, medium),
+			bottom = UDim.new(0, medium),
+		},
+		tag = "row gap-medium align-y-center size-full-0 auto-y bg-shift-200",
+		LayoutOrder = union.layoutOrder,
+	}, {
+		BodyText = React.createElement(Foundation.Text, {
+			tag = "text-title-medium text-align-x-left text-truncate-end content-emphasis auto-y fill",
+			LayoutOrder = 1,
+			Text = union.bodyText,
+		}),
+		ActionContainer = React.createElement(
+			Foundation.View,
+			{ LayoutOrder = 2, tag = "row gap-small align-y-center auto-xy" },
+			{
+				ActionButton = React.createElement(Foundation.Button, {
+					text = union.actionText,
+					onActivated = union.onActivated,
+					size = Foundation.Enums.InputSize.Small,
+					LayoutOrder = 1,
+				}),
+				CloseButton = React.createElement(Foundation.View, {
+					onActivated = union.onDismissed,
+					LayoutOrder = 2,
+					tag = "auto-xy x-default-transparent radius-small padding-xsmall",
+				}, {
+					Icon = React.createElement(Foundation.Icon, {
+						size = Foundation.Enums.IconSize.Large,
+						name = Foundation.Enums.IconName.X,
+					}),
+				}),
+			}
+		),
+	})
+end
+
+return React.memo(ConversationBanner)

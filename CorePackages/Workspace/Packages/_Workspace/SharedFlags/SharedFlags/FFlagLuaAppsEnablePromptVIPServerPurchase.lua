@@ -1,0 +1,2 @@
+return game:DefineFastFlag("LuaAppsEnablePromptVIPServerPurchase10", false)
+	and game:GetEngineFeature("EnablePromptVIPServerPurchase")

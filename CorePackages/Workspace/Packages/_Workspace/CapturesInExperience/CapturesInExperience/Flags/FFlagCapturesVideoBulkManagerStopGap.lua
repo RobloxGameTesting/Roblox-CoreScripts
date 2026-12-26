@@ -1,0 +1,1 @@
+return not game:GetEngineFeature("FixCapturesBulkSave")

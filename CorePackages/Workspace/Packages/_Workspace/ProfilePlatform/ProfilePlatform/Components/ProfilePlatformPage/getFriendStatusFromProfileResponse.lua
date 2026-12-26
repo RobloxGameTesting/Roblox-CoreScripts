@@ -1,0 +1,12 @@
+local viewerRelationshipUtils = require(script.Parent.viewerRelationshipUtils)
+
+local function getFriendStatusFromProfileResponse(p)
+	local viewerRelationship = viewerRelationshipUtils.getViewerRelationshipFromProfileResponse(p)
+	local contextualInformation = viewerRelationshipUtils.getContextualInformationFromProfileResponse(p)
+	return viewerRelationshipUtils.mapViewerRelationshipAndContextToAnalyticsFriendStatus(
+		viewerRelationship,
+		contextualInformation
+	)
+end
+
+return getFriendStatusFromProfileResponse

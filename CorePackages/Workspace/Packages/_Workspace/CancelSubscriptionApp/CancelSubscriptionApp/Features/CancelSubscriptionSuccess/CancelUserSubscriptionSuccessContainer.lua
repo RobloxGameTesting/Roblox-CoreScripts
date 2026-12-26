@@ -1,0 +1,13 @@
+local CancelSubscriptionApp = script:FindFirstAncestor("CancelSubscriptionApp")
+local parent = CancelSubscriptionApp.Parent
+local React = require(parent.React)
+
+local CancelUserSubscriptionSuccessPrompt = require(script.Parent.CancelUserSubscriptionSuccessPrompt)
+local useCancelUserSubscriptionSuccessPromptProps = require(script.Parent.useCancelUserSubscriptionSuccessPromptProps)
+
+local function CancelUserSubscriptionSuccessContainer()
+	local cancelUserSubscriptionSuccessPromptProps = useCancelUserSubscriptionSuccessPromptProps()
+	return React.createElement(CancelUserSubscriptionSuccessPrompt, cancelUserSubscriptionSuccessPromptProps)
+end
+
+return CancelUserSubscriptionSuccessContainer

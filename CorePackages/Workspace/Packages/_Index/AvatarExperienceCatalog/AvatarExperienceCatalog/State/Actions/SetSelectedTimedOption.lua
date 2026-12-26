@@ -1,0 +1,13 @@
+local AvatarExperienceCatalog = script:FindFirstAncestor("AvatarExperienceCatalog")
+
+local parent = AvatarExperienceCatalog.Parent
+local AvatarExperienceModel = require(parent.AvatarExperienceModel)
+local Rodux = require(parent.Rodux)
+
+return Rodux.makeActionCreator(script.Name, function(data)
+	return {
+		itemId = data.itemId,
+		selectedTimedOptionIndex = data.selectedTimedOptionIndex,
+		itemType = data.itemType,
+	}
+end)

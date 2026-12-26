@@ -1,0 +1,3 @@
+local FFlagLuaAppEnableGamePassFreeTrials = require(script.Parent.FFlagLuaAppEnableGamePassFreeTrials)
+
+return game:DefineFastFlag("EnableGamePassTrialUnifiedLogging", false) and FFlagLuaAppEnableGamePassFreeTrials

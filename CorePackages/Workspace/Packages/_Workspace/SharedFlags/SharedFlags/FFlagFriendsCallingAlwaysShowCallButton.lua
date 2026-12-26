@@ -1,0 +1,3 @@
+local FFlagFriendsCallingClientGate_DEV = require(script.Parent.FFlagFriendsCallingClientGate_DEV)
+
+return game:DefineFastFlag("FriendsCallingAlwaysShowCallButton", false) and FFlagFriendsCallingClientGate_DEV

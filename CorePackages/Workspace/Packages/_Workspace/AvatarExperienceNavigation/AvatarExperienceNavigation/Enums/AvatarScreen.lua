@@ -1,0 +1,169 @@
+local AvatarExperienceNavigation = script:FindFirstAncestor("AvatarExperienceNavigation")
+local parent = AvatarExperienceNavigation.Parent
+
+local AvatarExperienceFlags = require(parent.AvatarExperienceFlags)
+local FFlagAXEditorSubcategoryFilters = AvatarExperienceFlags.FFlagAXEditorSubcategoryFilters
+local FFlagAXCatalogMakeupSupport = AvatarExperienceFlags.FFlagAXCatalogMakeupSupport
+local FFlagAXMakeupReleaseFTUX = AvatarExperienceFlags.FFlagAXMakeupReleaseFTUX
+local FFlagAXPhotoboothMomentsPage = AvatarExperienceFlags.FFlagAXPhotoboothMomentsPage
+local FFlagAXEnableInventorySearch = AvatarExperienceFlags.FFlagAXEnableInventorySearch
+local FFlagAXEnableProfileTab = require(parent.SharedFlags).FFlagAXEnableProfileTab
+
+return {
+	None = "None",
+
+	AvatarExperienceLandingPage = "AvatarExperienceLandingPage",
+	AvatarEditor = "AvatarEditor",
+	SlotBasedEditor = "SlotBasedEditor",
+	Catalog = "Catalog",
+	Profile = FFlagAXEnableProfileTab and "Profile" or nil,
+	CatalogSearch = "CatalogSearch",
+
+	CatalogSearchLanding = "CatalogSearchLanding",
+
+	InventorySearchLanding = FFlagAXEnableInventorySearch and "InventorySearchLanding" or nil,
+	ItemDetails = "ItemDetails",
+	OutfitDetails = "OutfitDetails",
+	SendGiftRecipientPicker = "SendGiftRecipientPicker",
+	SendGiftReview = "SendGiftReview",
+	SellItemPage = "SellItemPage",
+	ItemOwnershipPage = "ItemOwnershipPage",
+	ResellersPage = "ResellersPage",
+	AvatarBackground = "AvatarBackground",
+	ProfilePictureEditorEmotes = "ProfilePictureEditorEmotes",
+	TryOnItem = "TryOnItem",
+	TryOnManager = "TryOnManager",
+	LookDetails = "LookDetails",
+	ExpiredUserLookCheckout = "ExpiredUserLookCheckout",
+	ExpiredUserLookActionBar = "ExpiredUserLookActionBar",
+	AvatarRefinement = "AvatarRefinement",
+	SortAndFilters = "SortAndFilters",
+	EditEmotes = "EditEmotes",
+	Checkout = "Checkout",
+	FavoritesSaved = "FavoritesSaved",
+
+	AccessoryAdjustment = "AccessoryAdjustment",
+	AdjustAccessoryView = "AdjustAccessoryView",
+
+	LayeredClothingSort = "LayeredClothingSort",
+	LayeredMakeupSort = "LayeredMakeupSort",
+
+	HeadRefinement = "HeadRefinement",
+
+	ColorAdjustment = "ColorAdjustment",
+
+	BodyShape = "BodyShape",
+
+	PhotoboothMomentsPage = FFlagAXPhotoboothMomentsPage and "PhotoboothMomentsPage" or nil,
+
+	BackgroundGeneration = "BackgroundGeneration",
+
+	EditProfileImage = "EditProfileImage",
+
+	AppCatalogContextMenuHost = "AppCatalogContextMenuHost",
+	ProfilePictureEditorCamera = "ProfilePictureEditorCamera",
+	ProfilePictureEditorFinal = "ProfilePictureEditorFinal",
+
+	ProfilePictureEditorRevertToDefaultPrompt = "ProfilePictureEditorRevertToDefaultPrompt",
+
+	PurchaseCatalogItem = "PurchaseCatalogItem",
+	InsufficientRobuxPrompt = "InsufficientRobuxPrompt",
+	LeaveCatalogToAvatarPrompt = "LeaveCatalogToAvatarPrompt",
+	CatalogContextMenu = "CatalogContextMenu",
+	ContextMenu = "ContextMenu",
+	LCSortContextMenu = "LCSortContextMenu",
+	SellItemPrompt = "SellItemPrompt",
+	SellItemPeekView = "SellItemPeekView",
+	RemoveCurrentlySellingItemPrompt = "RemoveCurrentlySellingItemPrompt",
+	RemoveItemPrompt = "RemoveItemPrompt",
+	ResetLayeredItemsSortPrompt = "ResetLayeredItemsSortPrompt",
+	ResetToNewCharacterPrompt = "ResetToNewCharacterPrompt",
+	OutfitIncompletePrompt = "OutfitIncompletePrompt",
+	PurchaseLookPrompt = "PurchaseLookPrompt",
+	PurchaseOutfitPrompt = "PurchaseOutfitPrompt",
+	PremiumSellOnlyPrompt = "PremiumSellOnlyPrompt",
+	AvatarExperienceQuickMenu = "AvatarExperienceQuickMenu",
+	EquipOutfitConfirmation = "EquipOutfitConfirmation",
+	SaveOutfitPrompt = "SaveOutfitPrompt",
+	RenameOutfitPrompt = "RenameOutfitPrompt",
+	DeleteOutfitPrompt = "DeleteOutfitPrompt",
+	DuplicateOutfitNamePrompt = "DuplicateOutfitNamePrompt",
+	DuplicateOutfitInfoPrompt = "DuplicateOutfitInfoPrompt",
+	R15UpgradePrompt = "R15UpgradePrompt",
+	LayeredClothingR6SwitchPrompt = "LayeredClothingR6SwitchPrompt",
+	CatalogReport = "CatalogReport",
+	ReportDialog = "AvatarReportDialog",
+	CreateOrUpdateOutfitMenu = "CreateOrUpdateOutfitMenu",
+
+	AddOutfitDialog = "AddOutfitDialog",
+	DuplicateOutfitDialog = "DuplicateOutfitDialog",
+	DuplicateOutfitNameDialog = "DuplicateOutfitNameDialog",
+	RenameOutfitDialog = "RenameOutfitDialog",
+	DeleteOutfitDialog = "DeleteOutfitDialog",
+	BulkDeleteOutfitDialog = "BulkDeleteOutfitDialog",
+
+	CreateFolderDialog = "CreateFolderDialog",
+	RenameFolderDialog = "RenameFolderDialog",
+	DuplicateFolderNameDialog = "DuplicateFolderNameDialog",
+	FolderNameNotAllowedDialog = "FolderNameNotAllowedDialog",
+	FolderLimitReachedDialog = "FolderLimitReachedDialog",
+	FolderErrorDialog = "FolderErrorDialog",
+	DeleteFolderPrompt = "DeleteFolderPrompt",
+
+	SelectFolderMenu = "SelectFolderMenu",
+	RemoveFromFolderDialog = "RemoveFromFolderDialog",
+	FolderItemsErrorDialog = "FolderItemsErrorDialog",
+
+	AXTransitionContextualMenu = "AXTransitionContextualMenu",
+	AXTransitionSegmentedMenu = "AXTransitionSegmentedMenu",
+	CollectiblesInfoPrompt = "CollectiblesInfoPrompt",
+	ResaleFeePolicyPrompt = "ResaleFeePolicyPrompt",
+	GenericPrompt = "GenericPrompt",
+	ItemExperiencesMenu = "ItemExperiencesMenu",
+	OpenExperienceTraversalPrompt = "OpenExperienceTraversalPrompt",
+	DeleteAvatarConfirmationPrompt = "DeleteAvatarConfirmationPrompt",
+	CommunityAvatarSharePrompt = "CommunityAvatarSharePrompt",
+	LooksConfirmationPrompt = "LooksConfirmationPrompt",
+	AccessoryAdjustmentResetPrompt = "AccessoryAdjustmentResetPrompt",
+	AccessoryAdjustmentUnsavedPrompt = "AccessoryAdjustmentUnsavedPrompt",
+	DescriptionLinkSearchPrompt = "DescriptionLinkSearchPrompt",
+	SlotEditorClearAllConfirmationPrompt = "SlotEditorClearAllConfirmationPrompt",
+	SaveAvatarOnLeaveAvatarExperiencePrompt = "SaveAvatarOnLeaveAvatarExperiencePrompt",
+	SlotsAvatarSwitcherFtuxPrompt = "SlotsAvatarSwitcherFtuxPrompt",
+	SlotsCustomizeFtuxPrompt = "SlotsCustomizeFtuxPrompt",
+	EnhancedAvatarHeadsFtuxPrompt = "EnhancedAvatarHeadsFtuxPrompt",
+	SubcategoryFiltersDropdown = FFlagAXEditorSubcategoryFilters and "SubcategoryFiltersDropdown" or nil,
+	ItemInfoRowPrompt = "ItemInfoRowPrompt",
+	MakeupReleaseFtuxPrompt = FFlagAXMakeupReleaseFTUX and "MakeupReleaseFtuxPrompt" or nil,
+	WearAvatarReplaceAllItemsPrompt = "WearAvatarReplaceAllItemsPrompt",
+	ClearAllItemsOnAvatarPrompt = "ClearAllItemsOnAvatarPrompt",
+	CartUnavailableItemsPrompt = "CartUnavailableItemsPrompt",
+	GoToCustomizeToEditPrompt = "GoToCustomizeToEditPrompt",
+	ItemReplacedOnAvatarPrompt = "ItemReplacedOnAvatarPrompt",
+	ItemsUnavailablePrompt = "ItemsUnavailablePrompt",
+	MakeupMax6LayersPrompt = FFlagAXCatalogMakeupSupport and "MakeupMax6LayersPrompt" or nil,
+	TimeoutStatusPrompt = "TimeoutStatusPrompt",
+
+	UpdateOutfitPage = "UpdateOutfitPage",
+	ManageOutfitPage = "ManageOutfitPage",
+	ManageOutfitsPage = "ManageOutfitsPage",
+	AvatarSwitcher = "AvatarSwitcher",
+
+	MySharedAvatars = "MySharedAvatars",
+	CommunityAvatarEntryMenu = "CommunityAvatarEntryMenu",
+	LookComposerPage = "LookComposerPage",
+
+	SearchLandingFocusedWidgetPage = "SearchLandingFocusedWidgetPage",
+
+	AvatarExperienceRoot = "AvatarExperienceRoot",
+	AvatarExperienceMainStackNavigator = "AvatarExperienceMainStackNavigator",
+	AvatarRefinementSwitchNavigator = "AvatarRefinementSwitchNavigator",
+	AvatarRefinementStackNavigator = "AvatarRefinementStackNavigator",
+	HeadRefinementStackNavigator = "HeadRefinementStackNavigator",
+	ColorAdjustmentStackNavigator = "ColorAdjustmentStackNavigator",
+	LandingPageSwitchNavigator = "LandingPageSwitchNavigator",
+
+	AccessoryAdjustmentStackNavigator = "AccessoryAdjustmentStackNavigator",
+	LayeredClothingSortStackNavigator = "LayeredClothingSortStackNavigator",
+	LayeredMakeupSortStackNavigator = "LayeredMakeupSortStackNavigator",
+}

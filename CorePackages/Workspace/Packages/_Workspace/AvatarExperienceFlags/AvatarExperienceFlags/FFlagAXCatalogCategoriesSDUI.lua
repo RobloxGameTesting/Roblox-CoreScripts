@@ -1,0 +1,8 @@
+local FFlagAXCatalogSupportDisableFilters = require(script.Parent.FFlagAXCatalogSupportDisableFilters)
+local FFlagAXMigrateCategoryTooltip = require(script.Parent.FFlagAXMigrateCategoryTooltip)
+local FFlagAXUnifiedMarketplaceResultsFetcher = require(script.Parent.FFlagAXUnifiedMarketplaceResultsFetcher)
+
+return FFlagAXCatalogSupportDisableFilters
+	and FFlagAXMigrateCategoryTooltip
+	and FFlagAXUnifiedMarketplaceResultsFetcher
+	and game:DefineFastFlag("AXCatalogCategoriesSDUI14", false)

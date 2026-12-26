@@ -1,0 +1,4 @@
+local FFlagEnableSocialProofOnItemDetails = require(script.Parent.FFlagEnableSocialProofOnItemDetails)
+
+return FFlagEnableSocialProofOnItemDetails
+	and game:DefineFastFlag("EnableSocialProofOnItemDetailsRoactGamepadNavigation", false)

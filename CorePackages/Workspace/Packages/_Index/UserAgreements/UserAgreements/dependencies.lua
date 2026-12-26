@@ -1,0 +1,30 @@
+local parent = script.Parent
+local parent2 = parent.Parent
+
+return {
+	AppCommonLib = require(parent2.AppCommonLib),
+	ArgCheck = require(parent2.ArgCheck),
+	AuthenticationStatus = require(parent2.AuthenticationStatus),
+	CentralOverlay = require(parent2.CentralOverlay),
+	Cryo = require(parent2.Cryo),
+	FitFrame = require(parent2.FitFrame),
+	Http = require(parent2.Http),
+	Localization = require(parent2.Localization),
+	Loggers = require(parent2.Loggers),
+	NavigationRodux = require(parent2.NavigationRodux),
+	React = require(parent2.React),
+	Roact = require(parent2.Roact),
+	RoactRodux = require(parent2.RoactRodux),
+	RoactServices = require(parent2.RoactServices),
+	RoactServiceTags = require(parent2.RoactServiceTags),
+	RoactUtils = require(parent2.RoactUtils),
+	RobloxAppAssets = require(parent2.RobloxAppAssets),
+	RobloxAppEnums = require(parent2.RobloxAppEnums),
+	RobloxAppHooks = require(parent2.RobloxAppHooks),
+	SharedFlags = require(parent2.SharedFlags),
+	t = require(parent2.t),
+	UIBlox = require(parent2.UIBlox),
+	Foundation = require(parent2.Foundation),
+	UniversalAppPolicy = require(parent2.UniversalAppPolicy),
+	Dash = require(parent2.Dash),
+}

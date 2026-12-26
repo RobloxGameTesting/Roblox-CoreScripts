@@ -1,0 +1,2 @@
+return game:DefineFastFlag("BulkPurchaseEnablePurchaseOptions", false)
+	and game:GetEngineFeature("EconomyBulkPurchaseOptionsEnabled")

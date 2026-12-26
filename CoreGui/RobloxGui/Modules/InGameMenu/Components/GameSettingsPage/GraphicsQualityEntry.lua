@@ -1,0 +1,113 @@
+local CorePackages = game:GetService("CorePackages")
+
+local InGameMenuDependencies = require(CorePackages.Packages.InGameMenuDependencies)
+local Roact = InGameMenuDependencies.Roact
+local t = InGameMenuDependencies.t
+
+local UserGameSettings = UserSettings():GetService("UserGameSettings")
+local rendering = settings().Rendering
+
+local savedQualityLevel = UserGameSettings:GetPropertyChangedSignal("SavedQualityLevel")
+
+local Package = script.Parent.Parent.Parent
+
+local ToggleEntry = require(script.Parent.ToggleEntry)
+local ExternalEventConnection = require(Package.Utility.ExternalEventConnection)
+local SliderEntry = require(script.Parent.SliderEntry)
+
+local SendAnalytics = require(Package.Utility.SendAnalytics)
+local Constants = require(Package.Resources.Constants)
+
+local v = #Enum.SavedQualitySetting:GetEnumItems() - 1
+
+local function mapInteger(savedQualityLevel, p, p2, min, max): number -- 1 equivalent call inferred from this helper
+	return math.clamp(math.floor(min + (savedQualityLevel - p) * (max - min) / (p2 - p)), min, max)
+end
+
+local GraphicsQualityEntry = Roact.PureComponent:extend("GraphicsQualityEntry")
+GraphicsQualityEntry.validateProps = t.strictInterface({
+	LayoutOrder = t.integer,
+	canCaptureFocus = t.optional(t.boolean),
+	isMenuOpen = t.optional(t.boolean),
+})
+
+function GraphicsQualityEntry:init()
+	local isAutomatic = UserGameSettings.SavedQualityLevel == Enum.SavedQualitySetting.Automatic
+	self:setState({
+		quality = if isAutomatic then 5 else UserGameSettings.SavedQualityLevel.Value,
+		automatic = isAutomatic,
+	})
+
+	function self.onQualityChanged()
+		local savedQualityLevel = UserGameSettings.SavedQualityLevel
+		local isAutomatic = savedQualityLevel == Enum.SavedQualitySetting.Automatic
+
+		self:setState({
+			quality = not isAutomatic and savedQualityLevel.Value or nil,
+			automatic = savedQualityLevel == Enum.SavedQualitySetting.Automatic,
+		})
+	end
+
+	if isAutomatic then
+		self:setAutomaticQualityLevel()
+	else
+		self:setManualQualityLevel(self.state.quality)
+	end
+end
+
+function GraphicsQualityEntry:setAutomaticQualityLevel()
+	UserGameSettings.SavedQualityLevel = Enum.SavedQualitySetting.Automatic
+	rendering.QualityLevel = 0
+end
+
+function GraphicsQualityEntry:setManualQualityLevel(savedQualityLevel)
+	local qualityLevel = mapInteger(savedQualityLevel, 1, v, 1, rendering:GetMaxQualityLevel() - 1) -- inferred equivalent call
+
+	UserGameSettings.SavedQualityLevel = savedQualityLevel
+	rendering.QualityLevel = qualityLevel
+	return nil
+end
+
+function GraphicsQualityEntry:render()
+	return Roact.createElement("Frame", {
+		BackgroundTransparency = 1,
+		Size = UDim2.new(1, 0, 0, 156),
+		LayoutOrder = self.props.LayoutOrder,
+	}, {
+		Layout = Roact.createElement("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder }),
+		AutoToggle = Roact.createElement(ToggleEntry, {
+			LayoutOrder = 1,
+			labelKey = "CoreScripts.InGameMenu.GameSettings.AutoGraphicsQuality",
+			checked = self.state.automatic,
+			onToggled = function()
+				if self.state.automatic then
+					self:setManualQualityLevel(self.state.quality)
+				else
+					self:setAutomaticQualityLevel()
+				end
+				SendAnalytics(Constants.AnalyticsSettingsChangeName, nil, {}, true)
+			end,
+		}),
+		Slider = Roact.createElement(SliderEntry, {
+			LayoutOrder = 2,
+			labelKey = "CoreScripts.InGameMenu.GameSettings.ManualGraphicsQuality",
+			min = 1,
+			max = 10,
+			stepInterval = 1,
+			value = self.state.quality,
+			disabled = self.state.automatic,
+			valueChanged = function(manualQualityLevel)
+				self:setManualQualityLevel(manualQualityLevel)
+				SendAnalytics(Constants.AnalyticsSettingsChangeName, nil, {}, true)
+			end,
+			canCaptureFocus = self.props.canCaptureFocus,
+			isMenuOpen = self.props.isMenuOpen,
+		}),
+		QualityListener = Roact.createElement(ExternalEventConnection, {
+			event = savedQualityLevel,
+			callback = self.onQualityChanged,
+		}),
+	})
+end
+
+return GraphicsQualityEntry

@@ -1,0 +1,6 @@
+local FFlagLuaAppSduiSponsoredTwoByOneTile = require(script.Parent.FFlagLuaAppSduiSponsoredTwoByOneTile)
+local FFlagLuaAppEnableNxMRoduxApportioning = require(script.Parent.FFlagLuaAppEnableNxMRoduxApportioning)
+
+return game:DefineFastFlag("LuaAppSduiSponsoredOneByTwoTile", false)
+	and FFlagLuaAppSduiSponsoredTwoByOneTile
+	and FFlagLuaAppEnableNxMRoduxApportioning

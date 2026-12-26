@@ -1,0 +1,5 @@
+local parent = script:FindFirstAncestor("BuildExperience").Parent
+local FFlagBuildExperienceMonetizationNativeUI = require(script.Parent.FFlagBuildExperienceMonetizationNativeUI)
+
+return require(parent.DataHydration.FFlagBuildExperienceMonetizationMultiKind)
+	and FFlagBuildExperienceMonetizationNativeUI

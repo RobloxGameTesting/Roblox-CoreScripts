@@ -1,0 +1,18 @@
+local InExperienceShop = script:FindFirstAncestor("InExperienceShop")
+
+local Types = require(InExperienceShop.Types)
+
+local FIntRedeemedTrialBlueDotMaxSecondsUntilEnd = require(InExperienceShop.Flags.FIntRedeemedTrialBlueDotMaxSecondsUntilEnd)
+
+local function hasRedeemedTrialWithinWindow(items): boolean
+	local unixTimestamp = DateTime.now().UnixTimestamp
+	for _, item in items do
+		local endTime = item.endTime
+		if endTime ~= nil and unixTimestamp < endTime.UnixTimestamp + FIntRedeemedTrialBlueDotMaxSecondsUntilEnd then
+			return true
+		end
+	end
+	return false
+end
+
+return hasRedeemedTrialWithinWindow

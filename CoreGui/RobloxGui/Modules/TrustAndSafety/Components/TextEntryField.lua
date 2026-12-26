@@ -1,0 +1,229 @@
+local CorePackages = game:GetService("CorePackages")
+
+local Cryo = require(CorePackages.Packages.Cryo)
+local Roact = require(CorePackages.Packages.Roact)
+local UIBlox = require(CorePackages.Packages.UIBlox)
+local Foundation = require(CorePackages.Packages.Foundation)
+local GetTextSize = require(CorePackages.Workspace.Packages.Style).GetTextSize
+local normalizeFontFace = Foundation.Utility.normalizeFontFace
+local t = require(CorePackages.Packages.t)
+
+local Package = script.Parent.Parent
+local Assets = require(Package.Resources.Assets)
+local Dependencies = require(Package.Dependencies)
+local ThemedTextLabel = require(Dependencies.ThemedTextLabel)
+
+local FillCircle = require(Package.Components.FillCircle)
+
+local ImageSetLabel = UIBlox.Core.ImageSet.ImageSetLabel
+local withStyle = UIBlox.Core.Style.withStyle
+local CursorKind = UIBlox.App.SelectionImage.CursorKind
+local withSelectionCursorProvider = UIBlox.App.SelectionImage.withSelectionCursorProvider
+
+local TextEntryField = Roact.PureComponent:extend("TextEntryField")
+
+TextEntryField.validateProps = t.strictInterface({
+	enabled = t.boolean,
+
+	text = t.string,
+
+	textChanged = t.callback,
+
+	maxTextLength = t.integer,
+
+	autoFocusOnEnabled = t.boolean,
+
+	PlaceholderText = t.string,
+	LayoutOrder = t.optional(t.integer),
+	Size = t.UDim2,
+	Position = t.optional(t.UDim2),
+	textBoxRef = t.optional(t.table),
+})
+
+function TextEntryField:init()
+	self.textBoxRef = self.props.textBoxRef or Roact.createRef()
+
+	self.state = {
+		textBoxWidth = 100,
+		scrollingFrameHeight = 100,
+		canvasPosition = 0,
+		cursorPosition = 0,
+	}
+end
+
+function TextEntryField:calculateNeedsRescroll(props, body)
+	self:setState(function(data, p)
+		if data.cursorPosition == -1 then
+			return nil
+		end
+
+		local text = p.text:sub(1, data.cursorPosition - 1)
+		local product = body.RelativeSize * props.Font.BaseSize
+		local vector2 = Vector2.new(p.textBoxWidth, 10000)
+		local textSize = GetTextSize(text, product, props.Tokens.Typography.BodyLarge.Font, vector2, {
+			addTemporaryPadding = false,
+		})
+
+		if textSize.Y > data.scrollingFrameHeight + data.canvasPosition then
+			return {
+				canvasPosition = textSize.Y - data.scrollingFrameHeight,
+			}
+		end
+		if textSize.Y - product < data.canvasPosition then
+			return {
+				canvasPosition = textSize.Y - product,
+			}
+		end
+		return nil
+	end)
+end
+
+function TextEntryField:renderWithSelectionCursor(callback)
+	return withStyle(function(props)
+		local textDefault = props.Theme.TextDefault
+		local body = props.Font.Body
+
+		local vector2 = Vector2.new(self.state.textBoxWidth, 10000)
+		local textSize = GetTextSize(
+			self.props.text,
+			body.RelativeSize * props.Font.BaseSize,
+			props.Tokens.Typography.BodyLarge.Font,
+			vector2,
+			{ addTemporaryPadding = false }
+		)
+		return Roact.createElement(ImageSetLabel, {
+			BackgroundTransparency = 1,
+			Image = Assets.Images.RoundedRect.Image,
+			ImageColor3 = props.Theme.BackgroundMuted.Color,
+			ImageTransparency = props.Theme.BackgroundMuted.Transparency,
+			Position = self.props.Position,
+			ScaleType = Assets.Images.RoundedRect.ScaleType,
+			Size = self.props.Size,
+			SliceCenter = Assets.Images.RoundedRect.SliceCenter,
+			LayoutOrder = self.props.LayoutOrder,
+		}, {
+			ScrollingFrame = Roact.createElement("ScrollingFrame", {
+				Size = UDim2.new(1, -24, 1, -14),
+				AnchorPoint = Vector2.new(0.5, 0),
+				Position = UDim2.new(0.5, 0, 0, 7),
+				BackgroundTransparency = 1,
+				BorderSizePixel = 0,
+				CanvasSize = UDim2.new(1, -24, 0, textSize.Y),
+				ScrollBarThickness = 8,
+				VerticalScrollBarInset = Enum.ScrollBarInset.Always,
+				CanvasPosition = Vector2.new(0, self.state.canvasPosition),
+				Selectable = false,
+
+				[Roact.Change.CanvasPosition] = function(scrollingFrame)
+					self:setState({ canvasPosition = scrollingFrame.CanvasPosition.Y })
+				end,
+
+				[Roact.Change.AbsoluteSize] = function(guiObject)
+					self:setState({ scrollingFrameHeight = guiObject.AbsoluteSize.Y }, function()
+						self:calculateNeedsRescroll(props, body)
+					end)
+				end,
+			}, {
+				TextBox = Roact.createElement("TextBox", {
+					Size = UDim2.new(1, -2, 1, 0),
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					Position = UDim2.new(0.5, 0, 0.5, 0),
+					Text = self.props.text,
+					ClearTextOnFocus = false,
+					TextEditable = self.props.enabled,
+					BackgroundTransparency = 1,
+					TextXAlignment = Enum.TextXAlignment.Left,
+					TextYAlignment = Enum.TextYAlignment.Top,
+					TextColor3 = textDefault.Color,
+					TextTransparency = textDefault.Transparency,
+					FontFace = normalizeFontFace(props.Tokens.Typography.BodyLarge.Font),
+					TextSize = body.RelativeSize * props.Font.BaseSize,
+					TextWrapped = true,
+					MultiLine = true,
+					SelectionImageObject = callback(CursorKind.InputFields),
+
+					[Roact.Ref] = self.textBoxRef,
+
+					[Roact.Change.Text] = function(state)
+						local success, result = pcall(function()
+							return utf8.len(utf8.nfcnormalize(state.Text))
+						end)
+						if not success or result > self.props.maxTextLength then
+							state.Text = self.props.text
+							return
+						end
+						self.props.textChanged(state.Text)
+						self:setState({ cursorPosition = state.CursorPosition }, function()
+							self:calculateNeedsRescroll(props, body)
+						end)
+					end,
+
+					[Roact.Change.AbsoluteSize] = function(guiObject)
+						self:setState({ textBoxWidth = guiObject.AbsoluteSize.X }, function()
+							self:calculateNeedsRescroll(props, body)
+						end)
+					end,
+
+					[Roact.Change.CursorPosition] = function(p)
+						self:setState({ cursorPosition = p.CursorPosition }, function()
+							self:calculateNeedsRescroll(props, body)
+						end)
+					end,
+				}, {
+					PlaceholderText = Roact.createElement(ThemedTextLabel, {
+						themeKey = "TextDefault",
+						fontKey = "Body",
+						Text = self.props.PlaceholderText,
+						Size = UDim2.new(1, 0, 1, 0),
+						Position = UDim2.new(0, 0, 0, 0),
+						TextTransparency = 0.5,
+						TextWrapped = true,
+						TextXAlignment = Enum.TextXAlignment.Left,
+						TextYAlignment = Enum.TextYAlignment.Top,
+						Visible = self.props.text == "",
+					}),
+				}),
+			}),
+			TextAmmountIndicator = Roact.createElement("Frame", {
+				BackgroundTransparency = 1,
+				Position = UDim2.new(1, -10, 1, -16),
+				AnchorPoint = Vector2.new(1, 0.5),
+				Size = UDim2.new(0, 20, 0, 20),
+				ZIndex = 1,
+			}, {
+				Roact.createElement(FillCircle, {
+					Position = UDim2.new(0.5, 0, 0.5, 0),
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					fillFraction = utf8.len(utf8.nfcnormalize(self.props.text)) / (self.props.maxTextLength - 10),
+					largerCircleFraction = (self.props.maxTextLength - 20) / self.props.maxTextLength,
+					popCircleFraction = 1,
+					shakeCircleFraction = self.props.maxTextLength / (self.props.maxTextLength - 10),
+					BackgroundColor = props.Theme.BackgroundMuted.Color,
+				}),
+			}),
+		})
+	end)
+end
+
+function TextEntryField:render()
+	return withSelectionCursorProvider(function(callback)
+		return self:renderWithSelectionCursor(callback)
+	end)
+end
+
+function TextEntryField:didUpdate(p, _)
+	if not self.props.enabled and p.enabled then
+		if self.textBoxRef.current and self.textBoxRef.current:IsFocused() then
+			self.textBoxRef.current:ReleaseFocus()
+		end
+	elseif self.props.enabled and not p.enabled and self.props.autoFocusOnEnabled and self.textBoxRef.current then
+		self.textBoxRef.current:CaptureFocus()
+	end
+end
+
+return Roact.forwardRef(function(p, textBoxRef)
+	return Roact.createElement(
+		TextEntryField,
+		Cryo.Dictionary.join(p, { textBoxRef = textBoxRef })
+	)
+end)

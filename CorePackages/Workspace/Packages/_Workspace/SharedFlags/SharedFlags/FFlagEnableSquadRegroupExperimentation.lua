@@ -1,0 +1,6 @@
+local FFlagForceEnableSquadRegroup = require(script.Parent.FFlagForceEnableSquadRegroup)
+local defineFastFlag = game:DefineFastFlag("EnableSquadRegroupExperimentation1", false)
+
+local FFlagEnableSquadRegroupExperimentationSmallScreenFix = require(script.Parent.FFlagEnableSquadRegroupExperimentationSmallScreenFix)
+
+return FFlagForceEnableSquadRegroup or defineFastFlag or FFlagEnableSquadRegroupExperimentationSmallScreenFix

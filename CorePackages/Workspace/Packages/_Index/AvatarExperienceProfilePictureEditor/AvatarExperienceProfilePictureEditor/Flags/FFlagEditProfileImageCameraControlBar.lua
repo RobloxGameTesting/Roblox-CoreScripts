@@ -1,0 +1,6 @@
+local AvatarExperienceProfilePictureEditor = script:FindFirstAncestor("AvatarExperienceProfilePictureEditor")
+local parent = AvatarExperienceProfilePictureEditor.Parent
+
+local FFlagAXMigrateBuilderIcons = require(parent.AvatarExperienceFlags).FFlagAXMigrateBuilderIcons
+
+return game:DefineFastFlag("EditProfileImageCameraControlBar", false) and FFlagAXMigrateBuilderIcons

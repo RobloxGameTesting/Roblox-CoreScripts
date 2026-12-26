@@ -1,0 +1,3 @@
+local FFlagAddFriendsUserListEnabled = require(script.Parent.FFlagAddFriendsUserListEnabled)
+
+return FFlagAddFriendsUserListEnabled and game:DefineFastFlag("AddFriendsPageTrustedFriendRequestSection_v10", false)

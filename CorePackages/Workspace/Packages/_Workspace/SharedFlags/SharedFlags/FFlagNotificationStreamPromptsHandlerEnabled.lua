@@ -1,0 +1,1 @@
+return game:DefineFastFlag("NotificationStreamPromptsHandlerEnabled2", false)

@@ -1,0 +1,18 @@
+local Foundation = script:FindFirstAncestor("Foundation")
+local parent = Foundation.Parent
+
+local React = require(parent.React)
+
+local function Gradient(props)
+	return React.createElement("UIGradient", {
+		Rotation = if props.fillDirection == Enum.FillDirection.Vertical then 90 else 0,
+		Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, if props.top then 0 else 1),
+			NumberSequenceKeypoint.new(0.5, if props.top then 0 else 1),
+			NumberSequenceKeypoint.new(0.50001, if props.top then 1 else 0),
+			NumberSequenceKeypoint.new(1, if props.top then 1 else 0),
+		}),
+	})
+end
+
+return Gradient

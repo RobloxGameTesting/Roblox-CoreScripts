@@ -1,0 +1,35 @@
+local parent = script.Parent.Parent
+local LuauPolyfill = require(parent.LuauPolyfill)
+local Object = LuauPolyfill.Object
+local TypedefsMergers = {}
+
+local arguments = require(script.arguments)
+Object.assign(TypedefsMergers, arguments)
+local directives = require(script.directives)
+Object.assign(TypedefsMergers, directives)
+local enumvalues = require(script["enum-values"])
+Object.assign(TypedefsMergers, enumvalues)
+local enum = require(script.enum)
+Object.assign(TypedefsMergers, enum)
+local fields = require(script.fields)
+Object.assign(TypedefsMergers, fields)
+local inputtype = require(script["input-type"])
+Object.assign(TypedefsMergers, inputtype)
+local interface = require(script.interface)
+Object.assign(TypedefsMergers, interface)
+local mergenamedtypearray = require(script["merge-named-type-array"])
+Object.assign(TypedefsMergers, mergenamedtypearray)
+local mergenodes = require(script["merge-nodes"])
+Object.assign(TypedefsMergers, mergenodes)
+local mergetypedefs = require(script["merge-typedefs"])
+Object.assign(TypedefsMergers, mergetypedefs)
+local scalar = require(script.scalar)
+Object.assign(TypedefsMergers, scalar)
+local kind = require(script.type)
+Object.assign(TypedefsMergers, kind)
+local union = require(script.union)
+Object.assign(TypedefsMergers, union)
+local utils = require(script.utils)
+Object.assign(TypedefsMergers, utils)
+
+return TypedefsMergers

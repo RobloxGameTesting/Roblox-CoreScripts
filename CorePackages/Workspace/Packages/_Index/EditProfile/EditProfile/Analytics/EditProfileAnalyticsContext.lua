@@ -1,0 +1,6 @@
+local EditProfile = script:FindFirstAncestor("EditProfile")
+local parent = EditProfile.Parent
+local Dash = require(parent.Dash)
+local React = require(parent.React)
+
+return React.createContext({ fireAnalyticsEvent = Dash.noop })

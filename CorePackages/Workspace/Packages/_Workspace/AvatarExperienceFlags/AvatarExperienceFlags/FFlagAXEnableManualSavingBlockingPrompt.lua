@@ -1,0 +1,3 @@
+local FFlagAXCustomGetStateForActionHandler = require(script.Parent.FFlagAXCustomGetStateForActionHandler)
+
+return FFlagAXCustomGetStateForActionHandler and game:DefineFastFlag("AXEnableManualSavingBlockingPrompt3", false)
